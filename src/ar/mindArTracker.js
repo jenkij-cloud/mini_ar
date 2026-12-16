@@ -7,12 +7,20 @@ import { getCharacterByTargetIndex } from '../data/characters.js';
  * removed sRGBEncoding import on Three.js r162+).
  */
 export class MindArTracker {
-  constructor({ maxTrack = 1, filterMinCF = 0.001, filterBeta = 1000, warmupTolerance = 3, missTolerance = 6 } = {}) {
+  constructor({
+    maxTrack = 1,
+    filterMinCF = 0.0005,
+    filterBeta = 0.01,
+    warmupTolerance = 2,
+    missTolerance = 22,
+    graceMs = 900,
+  } = {}) {
     this.maxTrack = maxTrack;
     this.filterMinCF = filterMinCF;
     this.filterBeta = filterBeta;
     this.warmupTolerance = warmupTolerance;
     this.missTolerance = missTolerance;
+    this.graceMs = graceMs;
 
     this.controller = null;
     this.postMatrices = [];
@@ -21,6 +29,14 @@ export class MindArTracker {
     this.smoothedQuat = new THREE.Quaternion();
     this.smoothedScale = new THREE.Vector3(1, 1, 1);
     this.hasPose = false;
+    this.graceTimer = 0;
+  }
+
+  _clearGraceTimer() {
+    if (this.graceTimer) {
+      clearTimeout(this.graceTimer);
+      this.graceTimer = 0;
+    }
   }
 
   init({ inputWidth, inputHeight, targetsBuffer, onUpdate }) {
@@ -41,14 +57,20 @@ export class MindArTracker {
         if (!character) return;
 
         if (worldMatrix === null) {
-          if (this.activeTargetIndex === targetIndex) {
-            this.activeTargetIndex = -1;
-            this.hasPose = false;
-            onUpdate?.({ found: false, targetIndex, character, boardMatrix: null });
+          if (this.activeTargetIndex === targetIndex && !this.graceTimer) {
+            this.graceTimer = setTimeout(() => {
+              this.graceTimer = 0;
+              if (this.activeTargetIndex === targetIndex) {
+                this.activeTargetIndex = -1;
+                this.hasPose = false;
+                onUpdate?.({ found: false, targetIndex, character, boardMatrix: null });
+              }
+            }, this.graceMs);
           }
           return;
         }
 
+        this._clearGraceTimer();
         const boardMatrix = this._toCenteredBoardMatrix(worldMatrix, targetIndex);
         onUpdate?.({ found: true, targetIndex, character, boardMatrix });
       },
@@ -86,7 +108,7 @@ export class MindArTracker {
       this.smoothedScale.copy(scl);
       this.hasPose = true;
     } else {
-      const alpha = 0.42;
+      const alpha = 0.45;
       this.smoothedPos.lerp(pos, alpha);
       if (this.smoothedQuat.dot(quat) < 0) {
         quat.set(-quat.x, -quat.y, -quat.z, -quat.w);
@@ -112,6 +134,7 @@ export class MindArTracker {
   }
 
   stopVideo() {
+    this._clearGraceTimer();
     if (this.controller) {
       this.controller.stopProcessVideo();
     }
@@ -153,6 +176,7 @@ export class MindArTracker {
   }
 
   dispose() {
+    this._clearGraceTimer();
     if (this.controller) {
       try {
         this.controller.dispose();

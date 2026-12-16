@@ -33,6 +33,8 @@ const BRUSH_COLORS = [
 export function mountArView(container, initialCharId) {
   let currentCharacter = getCharacterById(initialCharId);
   let mode = 'camera'; // 'camera' | 'sandbox' | 'photo'
+  let tiltMode = 'popup'; // 'popup' (~66 deg face-forward) | 'upright' (90 deg)
+  let isPinned = false;
   let destroyed = false;
   let rafId = 0;
 
@@ -162,6 +164,18 @@ export function mountArView(container, initialCharId) {
     }, 1350);
   }
 
+  function applyTiltOrientation() {
+    if (!modelPivot) return;
+    if (mode === 'sandbox' || isPinned) {
+      modelPivot.rotation.x = 0;
+      modelPivot.rotation.z = 0;
+      return;
+    }
+    modelPivot.rotation.y = 0;
+    modelPivot.rotation.z = 0;
+    modelPivot.rotation.x = tiltMode === 'popup' ? Math.PI / 2 - 0.42 : Math.PI / 2;
+  }
+
   function triggerModelAnimation(specificAnim = null) {
     if (!activeModel) return;
     const anims = currentCharacter.animations;
@@ -284,6 +298,7 @@ export function mountArView(container, initialCharId) {
   }
 
   function setupSandboxScene() {
+    isPinned = false;
     if (!sandboxDeskMesh) {
       const deskGeo = new THREE.CircleGeometry(290, 48);
       deskGeo.rotateX(-Math.PI / 2);
@@ -341,15 +356,49 @@ export function mountArView(container, initialCharId) {
   }
 
   function setupCameraBoardOrientation() {
+    isPinned = false;
     if (sandboxPaperMesh) sandboxPaperMesh.visible = false;
     if (sandboxDeskMesh) sandboxDeskMesh.visible = false;
     if (sandboxControls) sandboxControls.enabled = false;
     boardGroup.matrixAutoUpdate = false;
     boardGroup.visible = false;
     isTargetVisible = false;
-    // Scale mm-based 3D model into MindAR normalized target coordinates (target width = 1.0)
     modelPivot.scale.setScalar(1 / BOARD_CONFIG.TARGET_WIDTH_MM);
-    modelPivot.rotation.set(Math.PI / 2, 0, 0);
+    applyTiltOrientation();
+  }
+
+  function togglePinMode() {
+    if (mode !== 'camera') return;
+    isPinned = !isPinned;
+
+    if (isPinned) {
+      guideBox.style.display = 'none';
+      boardGroup.matrixAutoUpdate = true;
+      boardGroup.position.set(0, -150, -860);
+      boardGroup.rotation.set(0.16, 0, 0);
+      boardGroup.scale.set(520, 520, 520);
+      boardGroup.visible = true;
+      modelPivot.scale.setScalar(1 / BOARD_CONFIG.TARGET_WIDTH_MM);
+      modelPivot.rotation.set(0, 0, 0);
+      statusPill.classList.add('found');
+      statusPill.textContent = `ปักหมุด ${currentCharacter.nameTh} แล้ว • ลากเพื่อหมุน หรือแตะเล่นท่าได้!`;
+      showShout('ปักหมุดไว้บนจอแล้ว!');
+    } else {
+      boardGroup.matrixAutoUpdate = false;
+      boardGroup.scale.set(1, 1, 1);
+      modelPivot.scale.setScalar(1 / BOARD_CONFIG.TARGET_WIDTH_MM);
+      applyTiltOrientation();
+      if (!isTargetVisible) {
+        boardGroup.visible = false;
+        guideBox.style.display = 'grid';
+        statusPill.classList.remove('found');
+        statusPill.textContent = 'กำลังค้นหากรอบลวดลายรอบใบงาน...';
+      } else {
+        statusPill.classList.add('found');
+        statusPill.textContent = `เจอ ${currentCharacter.nameTh} แล้ว • แตะตัวละครเลย!`;
+      }
+    }
+    renderBottomControls();
   }
 
   function syncViewportSizes() {
@@ -370,12 +419,12 @@ export function mountArView(container, initialCharId) {
 
     const mediaW =
       mode === 'photo'
-        ? photoImageEl?.naturalWidth || 1280
-        : videoEl?.videoWidth || 1280;
+        ? photoImageEl?.naturalWidth || 640
+        : videoEl?.videoWidth || 640;
     const mediaH =
       mode === 'photo'
-        ? photoImageEl?.naturalHeight || 720
-        : videoEl?.videoHeight || 720;
+        ? photoImageEl?.naturalHeight || 480
+        : videoEl?.videoHeight || 480;
 
     const scale =
       mode === 'photo'
@@ -444,6 +493,8 @@ export function mountArView(container, initialCharId) {
       onUpdate: ({ found, character, boardMatrix }) => {
         if (destroyed || mode !== 'camera') return;
         isTargetVisible = found;
+        if (isPinned) return;
+
         if (found) {
           guideBox.style.display = 'none';
           boardGroup.visible = true;
@@ -487,11 +538,12 @@ export function mountArView(container, initialCharId) {
 
     try {
       stopCameraStream();
+      // 640x480 provides fast 30+ FPS MindAR tracking on phones when tilting
       videoStream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: 'environment' },
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          width: { ideal: 640 },
+          height: { ideal: 480 },
         },
         audio: false,
       });
@@ -599,6 +651,10 @@ export function mountArView(container, initialCharId) {
   }
 
   function captureColorsFromCurrentTrack() {
+    if (isPinned) {
+      showShout('กด "เลิกปักหมุด" เพื่อส่องใบงานก่อนดูดสีนะ');
+      return;
+    }
     if (!isTargetVisible || !boardGroup?.visible || !activeModel) {
       showShout('ส่องให้เห็นกรอบลวดลายใบงานก่อนนะ!');
       return;
@@ -817,6 +873,16 @@ export function mountArView(container, initialCharId) {
           ? `<button type="button" class="btn btn-primary btn-sm" id="btn-capture-colors">${icon('palette', 15)} ดูดสีจากกระดาษ</button>`
           : `<button type="button" class="btn btn-primary btn-sm" id="btn-open-pad">${icon('brush', 15)} ระบายสีทดสอบ</button>`
       }
+      ${
+        mode === 'camera'
+          ? `<button type="button" class="hud-pill ${isPinned ? 'active' : ''}" id="btn-pin-model">
+              ${icon('pin', 14)} ${isPinned ? 'เลิกปักหมุด' : 'ปักหมุดโมเดล'}
+            </button>
+            <button type="button" class="hud-pill ${tiltMode === 'popup' ? 'active' : ''}" id="btn-tilt-mode" title="สลับมุมเอียงตัวละคร">
+              ${icon('eye', 14)} ${tiltMode === 'popup' ? 'มุมเงยหน้า' : 'ยืนตรง'}
+            </button>`
+          : ''
+      }
       ${animButtonsHtml}
       <button type="button" class="hud-pill ${showPaperTexture ? 'active' : ''}" id="btn-paper-tex">
         ${icon('layers', 14)} แปะลายเส้น
@@ -840,6 +906,20 @@ export function mountArView(container, initialCharId) {
     const captureBtn = controlsRow.querySelector('#btn-capture-colors');
     if (captureBtn) {
       captureBtn.addEventListener('click', captureColorsFromCurrentTrack);
+    }
+
+    const pinBtn = controlsRow.querySelector('#btn-pin-model');
+    if (pinBtn) {
+      pinBtn.addEventListener('click', togglePinMode);
+    }
+
+    const tiltBtn = controlsRow.querySelector('#btn-tilt-mode');
+    if (tiltBtn) {
+      tiltBtn.addEventListener('click', () => {
+        tiltMode = tiltMode === 'popup' ? 'upright' : 'popup';
+        applyTiltOrientation();
+        renderBottomControls();
+      });
     }
 
     const padBtn = controlsRow.querySelector('#btn-open-pad');
@@ -874,10 +954,24 @@ export function mountArView(container, initialCharId) {
   }
 
   let downPos = null;
+  let lastDragX = 0;
+  let draggingPin = false;
+
   const onPointerDown = (e) => {
     downPos = { x: e.clientX, y: e.clientY };
+    lastDragX = e.clientX;
+    if (isPinned && mode === 'camera') {
+      draggingPin = true;
+    }
+  };
+  const onPointerMove = (e) => {
+    if (!draggingPin || !isPinned || mode !== 'camera' || !modelPivot) return;
+    const dx = e.clientX - lastDragX;
+    lastDragX = e.clientX;
+    modelPivot.rotation.y += dx * 0.012;
   };
   const onPointerUp = (e) => {
+    draggingPin = false;
     if (!downPos || !activeModel || !boardGroup?.visible) return;
     const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
     if (dist > 14) return;
@@ -893,6 +987,7 @@ export function mountArView(container, initialCharId) {
     }
   };
   canvasEl.addEventListener('pointerdown', onPointerDown);
+  canvasEl.addEventListener('pointermove', onPointerMove);
   canvasEl.addEventListener('pointerup', onPointerUp);
 
   charSelect.addEventListener('change', (e) => {
@@ -944,6 +1039,7 @@ export function mountArView(container, initialCharId) {
       clearTimeout(shoutTimer);
       window.removeEventListener('resize', onResize);
       canvasEl.removeEventListener('pointerdown', onPointerDown);
+      canvasEl.removeEventListener('pointermove', onPointerMove);
       canvasEl.removeEventListener('pointerup', onPointerUp);
       stopCameraStream();
       mindArTracker?.dispose();

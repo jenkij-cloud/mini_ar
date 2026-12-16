@@ -41,6 +41,8 @@ const ICON_PATHS = {
   sliders:
     '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/>',
   chevronRight: '<path d="M9 6l6 6-6 6"/>',
+  pin: '<path d="M12 17v5"/><path d="M8 4h8l-1.5 5 2.5 3.5v1.5H7v-1.5L9.5 9z"/>',
+  eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/>',
 };
 
 export function icon(name, size = 18, className = '') {
