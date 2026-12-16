@@ -91,11 +91,11 @@ export function buildColoringSheetSvg(
     <text x="260" y="82" font-family="Anuphan, sans-serif" font-size="21" font-weight="700" fill="#262320">
       ใบงานระบายสี 3 มิติ • ${character.nameTh} (${character.nameEn})
     </text>
-    <text x="68" y="114" font-family="Anuphan, sans-serif" font-size="13.8" fill="#6A645B">
-      1. ระบายสีรูปตรงกลางให้สวยงาม  2. เปิดเว็บส่องกล้องให้เห็นกรอบลวดลายรอบใบงาน  3. กดดูดสีได้เลย!
+    <text x="68" y="119" font-family="Anuphan, sans-serif" font-size="13.5" fill="#6A645B">
+      1. ระบายสีภาพตรงกลาง   2. ส่องกล้องผ่านเว็บ   3. กดดูดสีและแตะเล่นท่า
     </text>
-    <rect x="530" y="100" width="206" height="30" rx="15" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.2"/>
-    <text x="633" y="120" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="12.5" font-weight="600" fill="#2C6E57">
+    <rect x="532" y="100" width="206" height="30" rx="15" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.2"/>
+    <text x="635" y="119" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="12.5" font-weight="600" fill="#2C6E57">
       เว้นกรอบลวดลายรอบนอกไว้สแกนนะ
     </text>
 
