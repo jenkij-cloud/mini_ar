@@ -43,6 +43,10 @@ const ICON_PATHS = {
   chevronRight: '<path d="M9 6l6 6-6 6"/>',
   pin: '<path d="M12 17v5"/><path d="M8 4h8l-1.5 5 2.5 3.5v1.5H7v-1.5L9.5 9z"/>',
   eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="3"/>',
+  shutter: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/>',
+  speech: '<path d="M5 17.5L3.5 21l4.2-1.2A8.5 8.5 0 1 0 5 17.5z"/><path d="M9 11.5h6"/><path d="M9 8.5h4"/>',
+  share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.3 10.8l7.4-4.1"/><path d="M8.3 13.2l7.4 4.1"/>',
+  upload: '<path d="M12 16V5"/><path d="M7.5 9.5L12 5l4.5 4.5"/><path d="M4.5 19.5h15"/>',
 };
 
 export function icon(name, size = 18, className = '') {

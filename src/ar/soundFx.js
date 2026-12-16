@@ -73,6 +73,11 @@ class SoundFx {
   playTap() {
     this.tone(440, 620, 0.09, 'sine', 0, 0.1);
   }
+
+  playShutter() {
+    this.tone(920, 420, 0.055, 'triangle', 0, 0.16);
+    this.tone(1380, 760, 0.045, 'sine', 0.05, 0.12);
+  }
 }
 
 export const soundFx = new SoundFx();

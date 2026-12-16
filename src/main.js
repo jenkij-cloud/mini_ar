@@ -2,11 +2,11 @@ import './style.css';
 import { icon, brandLogoSvg } from './ui/icons.js';
 import { mountHomeView } from './views/homeView.js';
 import { mountSheetView } from './views/sheetView.js';
-import { mountArView } from './views/arView.js';
 
 const app = document.getElementById('app');
 
 let currentHandle = null;
+let navSeq = 0;
 
 function parseRoute() {
   const raw = (window.location.hash || '#home').replace(/^#/, '');
@@ -43,6 +43,9 @@ function renderShell(activePage) {
           <a href="#ar/power-dog" class="nav-link ${activePage === 'ar' ? 'active' : ''}">
             ${icon('cube', 17)} โหมดสแกน / 3D
           </a>
+          <a href="#tester" class="nav-link ${activePage === 'tester' ? 'active' : ''}">
+            ${icon('upload', 17)} ทดสอบ .glb
+          </a>
         </nav>
 
         <a href="#ar/power-dog" class="topbar-cta">
@@ -55,7 +58,10 @@ function renderShell(activePage) {
 
     <footer class="site-footer no-print">
       <span>ColorAlive AR — สื่อการเรียนรู้ WebAR สำหรับคุณครูและนักเรียน</span>
-      <span>พิมพ์ใบงานขนาด A4 และใช้งานผ่านเบราว์เซอร์ได้ทันทีโดยไม่ต้องติดตั้งแอป</span>
+      <span style="display:flex;gap:14px;flex-wrap:wrap">
+        <a href="#tester" style="text-decoration:underline">เครื่องมือทดสอบโมเดล Blender (.glb)</a>
+        <span>พิมพ์ใบงาน A4 และใช้งานผ่านเบราว์เซอร์ได้ทันที</span>
+      </span>
     </footer>
 
     <nav class="mobile-tabbar no-print" aria-label="เมนูด่วนบนมือถือ">
@@ -75,7 +81,8 @@ function renderShell(activePage) {
   `;
 }
 
-function navigate() {
+async function navigate() {
+  const seq = ++navSeq;
   if (currentHandle && typeof currentHandle.destroy === 'function') {
     currentHandle.destroy();
     currentHandle = null;
@@ -88,7 +95,25 @@ function navigate() {
   if (page === 'sheet') {
     currentHandle = mountSheetView(root, param);
   } else if (page === 'ar') {
+    root.innerHTML = `
+      <div class="lazy-loading">
+        <div class="lazy-spinner"></div>
+        <p>กำลังเปิดหน้ากล้องและโมเดล 3 มิติ...</p>
+      </div>
+    `;
+    const { mountArView } = await import('./views/arView.js');
+    if (seq !== navSeq) return;
     currentHandle = mountArView(root, param);
+  } else if (page === 'tester') {
+    root.innerHTML = `
+      <div class="lazy-loading">
+        <div class="lazy-spinner"></div>
+        <p>กำลังเปิดเครื่องมือทดสอบโมเดล 3 มิติ...</p>
+      </div>
+    `;
+    const { mountModelTesterView } = await import('./views/modelTesterView.js');
+    if (seq !== navSeq) return;
+    currentHandle = mountModelTesterView(root);
   } else {
     currentHandle = mountHomeView(root);
   }

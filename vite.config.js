@@ -15,5 +15,17 @@ export default defineConfig(({ mode }) => {
       host: true,
       port: 4173,
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/three')) return 'vendor-three';
+            if (id.includes('node_modules/mind-ar') || id.includes('@tensorflow/tfjs')) {
+              return 'vendor-mindar';
+            }
+          },
+        },
+      },
+    },
   };
 });

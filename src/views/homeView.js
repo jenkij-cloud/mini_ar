@@ -220,8 +220,9 @@ export function mountHomeView(container) {
           </ul>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
             <a href="#sheet/power-dog" class="btn btn-soft btn-sm">${icon('sheets', 15)} ไปคลังพิมพ์ใบงาน</a>
+            <a href="#tester" class="btn btn-outline btn-sm">${icon('upload', 15)} ลากวางทดสอบ .glb</a>
             <button type="button" class="btn btn-outline btn-sm" id="open-blender-guide-2">
-              ${icon('book', 15)} ดูวิธีใส่โมเดล 3D
+              ${icon('book', 15)} คู่มือ Blender
             </button>
           </div>
         </aside>
@@ -257,6 +258,11 @@ export function mountHomeView(container) {
         <pre>public/models/power-dog.glb  → หมาจอมพลัง (Target 0)
 public/models/mini-dino.glb  → ไดโนน้อย (Target 1)
 public/models/astro-cat.glb  → แมวอวกาศ (Target 2)</pre>
+        <div style="margin-top:14px;display:flex;justify-content:flex-end">
+          <a href="#tester" class="btn btn-primary btn-sm" id="modal-to-tester">
+            ${icon('upload', 15)} เปิดหน้าลากวางทดสอบไฟล์ .glb ทันที
+          </a>
+        </div>
       </div>
     </div>
   `;

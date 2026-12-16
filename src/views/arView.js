@@ -13,6 +13,7 @@ import {
   extractZoneColorsFromFlatCanvas,
 } from '../ar/colorCapture.js';
 import { soundFx } from '../ar/soundFx.js';
+import { voiceFx } from '../ar/voiceFx.js';
 import { loadCharacterModel } from '../models/characterLoader.js';
 import { createStarBurst } from '../models/proceduralCharacters.js';
 import { buildColoringSheetSvg } from '../sheets/sheetGenerator.js';
@@ -83,6 +84,9 @@ export function mountArView(container, initialCharId) {
           <button type="button" class="hud-pill" id="mode-sandbox-btn">
             ${icon('cube', 15)} โหมด 3D จำลอง
           </button>
+          <button type="button" class="hud-pill ${voiceFx.isEnabled() ? 'active' : ''}" id="voice-toggle-btn" title="อ่านคำศัพท์ 2 ภาษา TH/EN">
+            ${icon('speech', 15)} <span class="hide-xs">คำศัพท์</span>
+          </button>
           <button type="button" class="hud-pill" id="sound-toggle-btn" title="เปิด/ปิดเสียง" aria-label="เปิด/ปิดเสียง">
             ${soundFx.isMuted() ? icon('volumeOff', 16) : icon('volumeOn', 16)}
           </button>
@@ -93,6 +97,8 @@ export function mountArView(container, initialCharId) {
         <video class="ar-video" id="ar-video" playsinline autoplay muted></video>
         <img class="ar-video" id="ar-photo-img" alt="" style="display:none;object-fit:contain" />
         <canvas class="ar-canvas" id="ar-canvas"></canvas>
+
+        <div class="shutter-flash" id="shutter-flash"></div>
 
         <div class="ar-status-floating" id="ar-status-pill">กำลังเตรียมกล้อง AR...</div>
 
@@ -133,6 +139,31 @@ export function mountArView(container, initialCharId) {
       <footer class="ar-bottom-hud">
         <div class="ar-controls-row" id="ar-controls-row"></div>
       </footer>
+
+      <div class="modal-backdrop" id="snapshot-modal" style="display:none">
+        <div class="modal-card snapshot-modal">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h3 style="margin:0;display:flex;align-items:center;gap:8px">
+              ${icon('shutter', 20)} ภาพผลงาน AR ของหนู
+            </h3>
+            <button type="button" class="btn btn-outline btn-sm" id="snap-close-btn">
+              ${icon('close', 15)} ปิด
+            </button>
+          </div>
+          <img id="snapshot-preview-img" class="snapshot-preview-img" alt="AR Snapshot" />
+          <div class="snapshot-actions">
+            <button type="button" class="btn btn-primary" id="snap-save-btn">
+              ${icon('download', 17)} บันทึกรูป PNG
+            </button>
+            <button type="button" class="btn btn-sage" id="snap-share-btn" style="display:none">
+              ${icon('share', 17)} แชร์รูป
+            </button>
+            <button type="button" class="btn btn-outline" id="snap-retake-btn">
+              ${icon('refresh', 16)} ถ่ายใหม่
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 
@@ -141,6 +172,7 @@ export function mountArView(container, initialCharId) {
   const videoEl = container.querySelector('#ar-video');
   const photoImgEl = container.querySelector('#ar-photo-img');
   const canvasEl = container.querySelector('#ar-canvas');
+  const flashEl = container.querySelector('#shutter-flash');
   const statusPill = container.querySelector('#ar-status-pill');
   const guideBox = container.querySelector('#ar-guide-box');
   const shoutEl = container.querySelector('#comic-shout');
@@ -152,9 +184,19 @@ export function mountArView(container, initialCharId) {
   const charSelect = container.querySelector('#ar-char-select');
   const modeCamBtn = container.querySelector('#mode-camera-btn');
   const modeSandboxBtn = container.querySelector('#mode-sandbox-btn');
+  const voiceBtn = container.querySelector('#voice-toggle-btn');
   const soundBtn = container.querySelector('#sound-toggle-btn');
 
+  const snapModal = container.querySelector('#snapshot-modal');
+  const snapPreviewImg = container.querySelector('#snapshot-preview-img');
+  const snapSaveBtn = container.querySelector('#snap-save-btn');
+  const snapShareBtn = container.querySelector('#snap-share-btn');
+  const snapCloseBtn = container.querySelector('#snap-close-btn');
+  const snapRetakeBtn = container.querySelector('#snap-retake-btn');
+
+  let lastSnapshotDataUrl = null;
   let shoutTimer = 0;
+
   function showShout(text) {
     shoutEl.textContent = text;
     shoutEl.classList.add('show');
@@ -176,7 +218,7 @@ export function mountArView(container, initialCharId) {
     modelPivot.rotation.x = tiltMode === 'popup' ? Math.PI / 2 - 0.42 : Math.PI / 2;
   }
 
-  function triggerModelAnimation(specificAnim = null) {
+  function triggerModelAnimation(specificAnim = null, speakVocab = true) {
     if (!activeModel) return;
     const anims = currentCharacter.animations;
     const anim = specificAnim || anims[animIndex % anims.length];
@@ -190,6 +232,10 @@ export function mountArView(container, initialCharId) {
     else if (anim.id.toLowerCase().includes('jump') || anim.id.toLowerCase().includes('boost'))
       soundFx.playJumpFlex();
     else soundFx.playTap();
+
+    if (speakVocab && !soundFx.isMuted() && voiceFx.isEnabled()) {
+      voiceFx.speakCharacter(currentCharacter);
+    }
   }
 
   async function ensureCharacterModel(character, forceResetColors = false) {
@@ -237,6 +283,7 @@ export function mountArView(container, initialCharId) {
       canvas: canvasEl,
       alpha: true,
       antialias: true,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -270,7 +317,7 @@ export function mountArView(container, initialCharId) {
 
   async function updateSandboxPaperTexture(character) {
     if (!scene || !sandboxPaperMesh) return;
-    const svgStr = buildColoringSheetSvg(character, null, { includeStudentHeader: true });
+    const svgStr = buildColoringSheetSvg(character, null, { includeStudentHeader: true, includeQrCode: false });
     const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     try {
@@ -538,7 +585,6 @@ export function mountArView(container, initialCharId) {
 
     try {
       stopCameraStream();
-      // 640x480 provides fast 30+ FPS MindAR tracking on phones when tilting
       videoStream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: { ideal: 'environment' },
@@ -680,12 +726,100 @@ export function mountArView(container, initialCharId) {
 
     starBurst?.trigger(70);
     soundFx.playCapture();
+
     if (res.coloredCount > 0) {
-      showShout(`ดูดสีสำเร็จ ${res.coloredCount}/${res.totalZones} ส่วน!`);
-      triggerModelAnimation(currentCharacter.animations[0]);
+      const firstColoredZone = currentCharacter.colorZones.find(
+        (z) => res.zoneDetails?.[z.part]?.isColored
+      );
+      let spokenInfo = '';
+      if (firstColoredZone && !soundFx.isMuted() && voiceFx.isEnabled()) {
+        const c = voiceFx.speakCapturedColor(res.colors[firstColoredZone.part]);
+        spokenInfo = ` (${c.nameTh} • ${c.nameEn})`;
+      }
+      showShout(`ดูดสีสำเร็จ ${res.coloredCount}/${res.totalZones} ส่วน${spokenInfo}!`);
+      triggerModelAnimation(currentCharacter.animations[0], false);
     } else {
       showShout('กระดาษยังขาวอยู่ ลองระบายสีเพิ่มนะ');
     }
+  }
+
+  function captureSnapshot() {
+    if (!renderer || !stageEl) return;
+
+    // Trigger crisp shutter flash & sound
+    soundFx.playShutter();
+    flashEl.classList.remove('active');
+    void flashEl.offsetWidth;
+    flashEl.classList.add('active');
+
+    renderer.render(scene, camera);
+
+    const stageW = Math.max(320, stageEl.clientWidth || 720);
+    const stageH = Math.max(240, stageEl.clientHeight || 540);
+    const scaleFactor = Math.min(2, 1280 / stageW);
+    const outW = Math.round(stageW * scaleFactor);
+    const outH = Math.round(stageH * scaleFactor);
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = outW;
+    outCanvas.height = outH;
+    const ctx = outCanvas.getContext('2d');
+
+    if (mode === 'sandbox') {
+      const grad = ctx.createRadialGradient(outW * 0.5, outH * 0.35, 20, outW * 0.5, outH * 0.5, outW * 0.8);
+      grad.addColorStop(0, '#FAF6EE');
+      grad.addColorStop(1, '#E9E1D2');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, outW, outH);
+    } else {
+      ctx.fillStyle = '#141210';
+      ctx.fillRect(0, 0, outW, outH);
+
+      const mediaEl = mode === 'photo' ? photoImgEl : videoEl;
+      if (mediaEl && (mediaEl.videoWidth || mediaEl.naturalWidth)) {
+        const left = parseFloat(mediaEl.style.left || '0') * scaleFactor;
+        const top = parseFloat(mediaEl.style.top || '0') * scaleFactor;
+        const w = parseFloat(mediaEl.style.width || String(stageW)) * scaleFactor;
+        const h = parseFloat(mediaEl.style.height || String(stageH)) * scaleFactor;
+        ctx.drawImage(mediaEl, left, top, w, h);
+      }
+    }
+
+    // Draw WebGL 3D layer at its exact CSS position
+    const glLeft = parseFloat(canvasEl.style.left || '0') * scaleFactor;
+    const glTop = parseFloat(canvasEl.style.top || '0') * scaleFactor;
+    const glW = parseFloat(canvasEl.style.width || String(stageW)) * scaleFactor;
+    const glH = parseFloat(canvasEl.style.height || String(stageH)) * scaleFactor;
+    ctx.drawImage(canvasEl, glLeft, glTop, glW, glH);
+
+    // Subtle bottom-right watermark badge
+    const badgeText = `ColorAlive AR • ${currentCharacter.nameTh} (${currentCharacter.nameEn})`;
+    ctx.font = `600 ${Math.round(14 * scaleFactor)}px Anuphan, sans-serif`;
+    const textW = ctx.measureText(badgeText).width;
+    const padX = Math.round(14 * scaleFactor);
+    const pillH = Math.round(30 * scaleFactor);
+    const pillW = textW + padX * 2;
+    const pillX = outW - pillW - Math.round(14 * scaleFactor);
+    const pillY = outH - pillH - Math.round(14 * scaleFactor);
+
+    ctx.fillStyle = 'rgba(38, 35, 32, 0.78)';
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pillW, pillH, pillH / 2);
+    ctx.fill();
+    ctx.fillStyle = '#FAF7F2';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeText, pillX + padX, pillY + pillH / 2);
+
+    lastSnapshotDataUrl = outCanvas.toDataURL('image/png');
+    snapPreviewImg.src = lastSnapshotDataUrl;
+
+    // Show share button if Web Share API supports file sharing
+    if (navigator.canShare) {
+      snapShareBtn.style.display = 'inline-flex';
+    } else {
+      snapShareBtn.style.display = 'none';
+    }
+    snapModal.style.display = 'grid';
   }
 
   function openColorDrawer(tab = 'palette') {
@@ -808,8 +942,17 @@ export function mountArView(container, initialCharId) {
         if (showPaperTexture) activeModel?.setPaperTexture(padCanvas);
         starBurst?.trigger(70);
         soundFx.playCapture();
-        showShout(`ดูดสีเข้าโมเดลแล้ว (${extracted.coloredCount}/${extracted.totalZones} ส่วน)`);
-        triggerModelAnimation(currentCharacter.animations[0]);
+
+        const firstColoredZone = currentCharacter.colorZones.find(
+          (z) => extracted.zoneDetails?.[z.part]?.isColored
+        );
+        let spokenInfo = '';
+        if (firstColoredZone && !soundFx.isMuted() && voiceFx.isEnabled()) {
+          const c = voiceFx.speakCapturedColor(extracted.colors[firstColoredZone.part]);
+          spokenInfo = ` (${c.nameTh} • ${c.nameEn})`;
+        }
+        showShout(`ดูดสีแล้ว ${extracted.coloredCount}/${extracted.totalZones} ส่วน${spokenInfo}`);
+        triggerModelAnimation(currentCharacter.animations[0], false);
       });
     } else {
       drawerEl.innerHTML = `
@@ -873,6 +1016,9 @@ export function mountArView(container, initialCharId) {
           ? `<button type="button" class="btn btn-primary btn-sm" id="btn-capture-colors">${icon('palette', 15)} ดูดสีจากกระดาษ</button>`
           : `<button type="button" class="btn btn-primary btn-sm" id="btn-open-pad">${icon('brush', 15)} ระบายสีทดสอบ</button>`
       }
+      <button type="button" class="btn btn-sage btn-sm" id="btn-snapshot">
+        ${icon('shutter', 15)} ถ่ายรูป
+      </button>
       ${
         mode === 'camera'
           ? `<button type="button" class="hud-pill ${isPinned ? 'active' : ''}" id="btn-pin-model">
@@ -907,6 +1053,8 @@ export function mountArView(container, initialCharId) {
     if (captureBtn) {
       captureBtn.addEventListener('click', captureColorsFromCurrentTrack);
     }
+
+    controlsRow.querySelector('#btn-snapshot').addEventListener('click', captureSnapshot);
 
     const pinBtn = controlsRow.querySelector('#btn-pin-model');
     if (pinBtn) {
@@ -953,6 +1101,44 @@ export function mountArView(container, initialCharId) {
     });
   }
 
+  // Snapshot modal actions
+  const closeSnapModal = () => {
+    snapModal.style.display = 'none';
+  };
+  snapCloseBtn.addEventListener('click', closeSnapModal);
+  snapRetakeBtn.addEventListener('click', closeSnapModal);
+  snapModal.addEventListener('click', (e) => {
+    if (e.target === snapModal) closeSnapModal();
+  });
+
+  snapSaveBtn.addEventListener('click', () => {
+    if (!lastSnapshotDataUrl) return;
+    const a = document.createElement('a');
+    a.href = lastSnapshotDataUrl;
+    a.download = `ColorAlive-${currentCharacter.id}-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  });
+
+  snapShareBtn.addEventListener('click', async () => {
+    if (!lastSnapshotDataUrl || !navigator.share) return;
+    try {
+      const res = await fetch(lastSnapshotDataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], `ColorAlive-${currentCharacter.id}.png`, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: `ColorAlive AR — ${currentCharacter.nameTh}`,
+          text: `มาดูผลงานระบายสี 3 มิติ ${currentCharacter.nameTh} (${currentCharacter.nameEn}) ของหนูสิ!`,
+          files: [file],
+        });
+      }
+    } catch {
+      // User cancelled share
+    }
+  });
+
   let downPos = null;
   let lastDragX = 0;
   let draggingPin = false;
@@ -995,9 +1181,18 @@ export function mountArView(container, initialCharId) {
   });
   modeCamBtn.addEventListener('click', () => startCameraMode());
   modeSandboxBtn.addEventListener('click', () => startSandboxMode());
+  voiceBtn.addEventListener('click', () => {
+    const next = !voiceFx.isEnabled();
+    voiceFx.setEnabled(next);
+    voiceBtn.classList.toggle('active', next);
+    if (next && !soundFx.isMuted()) {
+      voiceFx.speakCharacter(currentCharacter);
+    }
+  });
   soundBtn.addEventListener('click', () => {
     const nextMuted = !soundFx.isMuted();
     soundFx.setMuted(nextMuted);
+    if (nextMuted) voiceFx.stop();
     soundBtn.innerHTML = nextMuted ? icon('volumeOff', 16) : icon('volumeOn', 16);
   });
 
@@ -1037,6 +1232,7 @@ export function mountArView(container, initialCharId) {
       destroyed = true;
       cancelAnimationFrame(rafId);
       clearTimeout(shoutTimer);
+      voiceFx.stop();
       window.removeEventListener('resize', onResize);
       canvasEl.removeEventListener('pointerdown', onPointerDown);
       canvasEl.removeEventListener('pointermove', onPointerMove);

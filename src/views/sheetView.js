@@ -5,7 +5,6 @@ import {
   downloadSheetSvg,
   printSheet,
 } from '../sheets/sheetGenerator.js';
-import { downloadCompiledTargetsMind } from '../ar/targetCompiler.js';
 import { icon } from '../ui/icons.js';
 
 const CRAYON_PALETTE = [
@@ -23,6 +22,7 @@ export function mountSheetView(container, characterId) {
   const character = getCharacterById(characterId);
   let fillColors = {};
   let includeStudentHeader = true;
+  let includeQrCode = true;
   let testerOpen = false;
 
   function render() {
@@ -56,7 +56,7 @@ export function mountSheetView(container, characterId) {
       })
       .join('');
 
-    const sheetOptions = { includeStudentHeader };
+    const sheetOptions = { includeStudentHeader, includeQrCode };
     const sheetSvg = buildColoringSheetSvg(
       character,
       Object.keys(fillColors).length > 0 ? fillColors : null,
@@ -88,6 +88,14 @@ export function mountSheetView(container, characterId) {
               <span>ใส่ช่องชื่อ-ชั้นนักเรียนบนใบงาน</span>
               <span class="toggle-switch">
                 <input type="checkbox" id="toggle-student-header" ${includeStudentHeader ? 'checked' : ''} />
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <span>แสดง QR ลิงก์เปิดกล้องบนหัวใบงาน</span>
+              <span class="toggle-switch">
+                <input type="checkbox" id="toggle-qr-header" ${includeQrCode ? 'checked' : ''} />
                 <span class="toggle-slider"></span>
               </span>
             </label>
@@ -156,6 +164,12 @@ export function mountSheetView(container, characterId) {
       render();
     });
 
+    const qrToggle = container.querySelector('#toggle-qr-header');
+    qrToggle.addEventListener('change', (e) => {
+      includeQrCode = e.target.checked;
+      render();
+    });
+
     const accordion = container.querySelector('.crayon-accordion');
     accordion.addEventListener('toggle', () => {
       testerOpen = accordion.open;
@@ -217,6 +231,7 @@ export function mountSheetView(container, characterId) {
       const oldHtml = btn.innerHTML;
       btn.disabled = true;
       try {
+        const { downloadCompiledTargetsMind } = await import('../ar/targetCompiler.js');
         await downloadCompiledTargetsMind((pct) => {
           btn.textContent = `กำลังสร้างไฟล์ .mind (${pct}%)...`;
         });

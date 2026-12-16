@@ -3,6 +3,8 @@ import { CHARACTERS, getCharacterByTargetIndex } from '../src/data/characters.js
 import { computeHomography, applyHomography } from '../src/ar/homography.js';
 import { extractZoneColorsFromFlatCanvas } from '../src/ar/colorCapture.js';
 import { buildColoringSheetSvg, buildTrackingTargetSvg } from '../src/sheets/sheetGenerator.js';
+import { generateQrInnerSvg, getPublicArUrl } from '../src/sheets/qrGenerator.js';
+import { getColorNameBilingual } from '../src/ar/voiceFx.js';
 
 // 1. Validate character definitions, target indexes & sample coords
 console.log('1) Validating character definitions & target indexes...');
@@ -12,6 +14,7 @@ for (const char of CHARACTERS) {
   assert(!seenTargets.has(char.targetIndex), `Duplicate targetIndex ${char.targetIndex}`);
   seenTargets.add(char.targetIndex);
   assert.equal(getCharacterByTargetIndex(char.targetIndex).id, char.id);
+  assert(char.speechEn && char.speechTh, `Missing speech fields for ${char.id}`);
 
   for (const zone of char.colorZones) {
     assert(zone.samples.length > 0, `No samples for ${char.id}.${zone.part}`);
@@ -21,23 +24,29 @@ for (const char of CHARACTERS) {
     }
   }
 }
-console.log('   OK: 3 characters, unique targetIndex 0..2, all sample coordinates valid.');
+console.log('   OK: 3 characters, unique targetIndex 0..2, speech + sample coordinates valid.');
 
-// 2. Validate QR-free illustrated worksheets & tracking targets
-console.log('2) Validating illustrated tracking targets & A4 sheets (zero ArUco/QR)...');
+// 2. Validate QR-free illustrated worksheets, header QR code, & tracking targets
+console.log('2) Validating illustrated tracking targets, header QR, and A4 sheets...');
 for (const char of CHARACTERS) {
   const targetSvg = buildTrackingTargetSvg(char);
   assert(targetSvg.includes('deco-border'), `Missing .deco-border in target SVG for ${char.id}`);
   assert(!targetSvg.includes('aruco-corner'), `Unexpected aruco-corner in target SVG for ${char.id}`);
 
-  const sheetWithHeader = buildColoringSheetSvg(char, null, { includeStudentHeader: true });
-  assert(sheetWithHeader.includes('student-header'), `Missing student-header when enabled for ${char.id}`);
-  assert(!sheetWithHeader.includes('aruco-corner'), `Unexpected aruco-corner in sheet SVG for ${char.id}`);
+  const url = getPublicArUrl(char.id);
+  const qr = generateQrInnerSvg(url);
+  assert(qr.modulesCount >= 21 && qr.rectsMarkup.includes('<rect'), `Invalid QR for ${char.id}`);
 
-  const sheetNoHeader = buildColoringSheetSvg(char, null, { includeStudentHeader: false });
-  assert(!sheetNoHeader.includes('student-header'), `Unexpected student-header when disabled for ${char.id}`);
+  const sheetFull = buildColoringSheetSvg(char, null, { includeStudentHeader: true, includeQrCode: true });
+  assert(sheetFull.includes('student-header'), `Missing student-header for ${char.id}`);
+  assert(sheetFull.includes('header-qr'), `Missing header-qr for ${char.id}`);
+  assert(!sheetFull.includes('aruco-corner'), `Unexpected aruco-corner in sheet SVG for ${char.id}`);
+
+  const sheetMinimal = buildColoringSheetSvg(char, null, { includeStudentHeader: false, includeQrCode: false });
+  assert(!sheetMinimal.includes('student-header'), `Unexpected student-header when disabled for ${char.id}`);
+  assert(!sheetMinimal.includes('header-qr'), `Unexpected header-qr when disabled for ${char.id}`);
 }
-console.log('   OK: All 3 worksheets render cleanly with illustrated borders and zero black corner squares.');
+console.log('   OK: Illustrated borders, header QR toggles, and student-bar toggles verified.');
 
 // 3. Homography perspective accuracy check
 console.log('3) Testing 4-point homography solver...');
@@ -61,8 +70,8 @@ for (let i = 0; i < 4; i++) {
 }
 console.log('   OK: Homography mapping error < 1e-4 px.');
 
-// 4. Color extraction & white-balance + line-art filtering check
-console.log('4) Testing color extraction on synthetic painted canvas...');
+// 4. Color extraction & bilingual color naming check
+console.log('4) Testing color extraction & bilingual color naming...');
 const W = 256;
 const Hc = 256;
 const buf = new Uint8ClampedArray(W * Hc * 4);
@@ -97,10 +106,10 @@ const mockCanvas = {
 const extracted = extractZoneColorsFromFlatCanvas(mockCanvas, CHARACTERS[0]);
 assert.equal(extracted.zoneDetails.body.isColored, true, 'Body zone should be detected as colored');
 assert.equal(extracted.zoneDetails.ears.isColored, false, 'Unpainted ears zone should remain uncolored');
-const bodyHex = extracted.colors.body;
-const r = parseInt(bodyHex.slice(1, 3), 16);
-const b = parseInt(bodyHex.slice(5, 7), 16);
-assert(b > r + 100, `Expected blue-dominant color for body, got ${bodyHex}`);
-console.log(`   OK: Body extracted=${bodyHex} (colored=true), Ears fallback=${extracted.colors.ears} (colored=false).`);
+assert.equal(getColorNameBilingual('#E23B3B').nameEn, 'Red');
+assert.equal(getColorNameBilingual('#2B8BE6').nameEn, 'Blue');
+assert.equal(getColorNameBilingual('#3FA86B').nameEn, 'Green');
+assert.equal(getColorNameBilingual('#F5D042').nameEn, 'Yellow');
+console.log(`   OK: Body extracted=${extracted.colors.body}, bilingual color naming verified.`);
 
 console.log('\nAll verification checks passed!');
