@@ -202,9 +202,17 @@ export function mountModelTesterView(container) {
     zoneMaterials = {};
   }
 
-  function loadProceduralSample() {
-    clearCurrentModel();
+  async function loadProceduralSample() {
     currentColors = getDefaultColorsMap(targetCharacter);
+    if (targetCharacter.glbUrl) {
+      const ok = await inspectGlbFromUrl(
+        targetCharacter.glbUrl,
+        `${targetCharacter.glbUrl.split('/').pop()} (${targetCharacter.nameTh})`,
+        true
+      );
+      if (ok) return;
+    }
+    clearCurrentModel();
     proceduralFallback = buildProceduralCharacter(targetCharacter, currentColors);
     modelContainer.add(proceduralFallback.group);
     lastReport = {
@@ -218,17 +226,10 @@ export function mountModelTesterView(container) {
     renderDiagnostics();
   }
 
-  async function inspectGlbFile(file) {
-    if (!file) return;
-    if (currentObjectUrl) {
-      URL.revokeObjectURL(currentObjectUrl);
-      currentObjectUrl = null;
-    }
-    currentObjectUrl = URL.createObjectURL(file);
-
+  async function inspectGlbFromUrl(url, displayName, isSample = false) {
     try {
-      const gltf = await loader.loadAsync(currentObjectUrl);
-      if (destroyed) return;
+      const gltf = await loader.loadAsync(url);
+      if (destroyed) return false;
       clearCurrentModel();
 
       const rawScene = gltf.scene;
@@ -293,8 +294,8 @@ export function mountModelTesterView(container) {
       }
 
       lastReport = {
-        fileName: file.name,
-        isSample: false,
+        fileName: displayName,
+        isSample,
         rawBox: {
           minY: rawBox.min.y,
           height: rawSize.y,
@@ -306,14 +307,28 @@ export function mountModelTesterView(container) {
         clips: loadedClips.map((c) => c.name || 'unnamed'),
       };
       renderDiagnostics();
+      return true;
     } catch (err) {
-      diagPanel.innerHTML = `
-        <div class="diag-warn">
-          <strong>ไม่สามารถเปิดไฟล์นี้ได้</strong><br/>
-          <small>${err.message || 'กรุณาตรวจสอบว่าไฟล์ Export เป็น glTF Binary (.glb) ถูกต้อง'}</small>
-        </div>
-      `;
+      if (!isSample) {
+        diagPanel.innerHTML = `
+          <div class="diag-warn">
+            <strong>ไม่สามารถเปิดไฟล์นี้ได้</strong><br/>
+            <small>${err.message || 'กรุณาตรวจสอบว่าไฟล์ Export เป็น glTF Binary (.glb) ถูกต้อง'}</small>
+          </div>
+        `;
+      }
+      return false;
     }
+  }
+
+  async function inspectGlbFile(file) {
+    if (!file) return;
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+    currentObjectUrl = URL.createObjectURL(file);
+    await inspectGlbFromUrl(currentObjectUrl, file.name, false);
   }
 
   function renderDiagnostics() {

@@ -34,6 +34,7 @@ const BRUSH_COLORS = [
 export function mountArView(container, initialCharId) {
   let currentCharacter = getCharacterById(initialCharId);
   let mode = 'camera'; // 'camera' | 'sandbox' | 'photo'
+  let autoDetect = false;
   let tiltMode = 'popup'; // 'popup' (~66 deg face-forward) | 'upright' (90 deg)
   let isPinned = false;
   let destroyed = false;
@@ -75,6 +76,7 @@ export function mountArView(container, initialCharId) {
             ${CHARACTERS.map(
               (c) => `<option value="${c.id}" ${c.id === currentCharacter.id ? 'selected' : ''}>${c.nameTh}</option>`
             ).join('')}
+            <option value="auto">สแกนอัตโนมัติ (ทุกใบงาน)</option>
           </select>
         </div>
         <div class="ar-topbar-right">
@@ -244,7 +246,9 @@ export function mountArView(container, initialCharId) {
     if (isSame) return;
 
     currentCharacter = character;
-    charSelect.value = character.id;
+    if (!autoDetect) {
+      charSelect.value = character.id;
+    }
     modelLoadingId = character.id;
 
     if (forceResetColors || !isSame) {
@@ -537,6 +541,7 @@ export function mountArView(container, initialCharId) {
       inputWidth: width,
       inputHeight: height,
       targetsBuffer,
+      interestedTargetIndex: autoDetect ? -1 : currentCharacter.targetIndex,
       onUpdate: ({ found, character, boardMatrix }) => {
         if (destroyed || mode !== 'camera') return;
         isTargetVisible = found;
@@ -675,7 +680,10 @@ export function mountArView(container, initialCharId) {
       syncViewportSizes();
 
       statusPill.textContent = 'กำลังค้นหาใบงานในรูปถ่าย...';
-      const res = await mindArTracker.detectStaticImage(img);
+      const res = await mindArTracker.detectStaticImage(
+        img,
+        autoDetect ? -1 : currentCharacter.targetIndex
+      );
       if (res.found) {
         isTargetVisible = true;
         await ensureCharacterModel(res.character);
@@ -1177,7 +1185,26 @@ export function mountArView(container, initialCharId) {
   canvasEl.addEventListener('pointerup', onPointerUp);
 
   charSelect.addEventListener('change', (e) => {
-    ensureCharacterModel(getCharacterById(e.target.value), true);
+    if (e.target.value === 'auto') {
+      autoDetect = true;
+      mindArTracker?.setInterestedTarget(-1);
+      if (mode === 'camera' && !isPinned) {
+        statusPill.classList.remove('found');
+        statusPill.textContent = 'โหมดสแกนอัตโนมัติ • ส่องใบงานไหนก็ได้เลย';
+      }
+      return;
+    }
+    autoDetect = false;
+    const nextChar = getCharacterById(e.target.value);
+    mindArTracker?.setInterestedTarget(nextChar.targetIndex);
+    if (mode === 'camera' && !isPinned) {
+      isTargetVisible = false;
+      boardGroup.visible = false;
+      guideBox.style.display = 'grid';
+      statusPill.classList.remove('found');
+      statusPill.textContent = `ส่องไปที่ใบงาน (${nextChar.nameTh})`;
+    }
+    ensureCharacterModel(nextChar, true);
   });
   modeCamBtn.addEventListener('click', () => startCameraMode());
   modeSandboxBtn.addEventListener('click', () => startSandboxMode());

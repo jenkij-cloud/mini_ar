@@ -24,6 +24,7 @@ export class MindArTracker {
 
     this.controller = null;
     this.postMatrices = [];
+    this.interestedTargetIndex = -1;
     this.activeTargetIndex = -1;
     this.smoothedPos = new THREE.Vector3();
     this.smoothedQuat = new THREE.Quaternion();
@@ -39,8 +40,37 @@ export class MindArTracker {
     }
   }
 
-  init({ inputWidth, inputHeight, targetsBuffer, onUpdate }) {
+  /**
+   * Restricts MindAR matching to a specific targetIndex (0..N), or -1 to auto-detect all targets.
+   */
+  setInterestedTarget(targetIndex = -1) {
+    this.interestedTargetIndex = Number.isInteger(targetIndex) ? targetIndex : -1;
+    this._clearGraceTimer();
+    this.activeTargetIndex = -1;
+    this.hasPose = false;
+
+    if (this.controller) {
+      this.controller.interestedTargetIndex = this.interestedTargetIndex;
+      if (Array.isArray(this.controller.trackingStates)) {
+        for (let i = 0; i < this.controller.trackingStates.length; i++) {
+          if (this.interestedTargetIndex !== -1 && i !== this.interestedTargetIndex) {
+            const st = this.controller.trackingStates[i];
+            st.isTracking = false;
+            st.showing = false;
+            st.trackCount = 0;
+            st.trackMiss = 0;
+            st.currentModelViewTransform = null;
+          }
+        }
+      }
+    }
+  }
+
+  init({ inputWidth, inputHeight, targetsBuffer, interestedTargetIndex = null, onUpdate }) {
     this.dispose();
+    if (interestedTargetIndex !== null) {
+      this.interestedTargetIndex = interestedTargetIndex;
+    }
 
     this.controller = new Controller({
       inputWidth,
@@ -53,6 +83,9 @@ export class MindArTracker {
       onUpdate: (data) => {
         if (data.type !== 'updateMatrix') return;
         const { targetIndex, worldMatrix } = data;
+        if (this.interestedTargetIndex !== -1 && targetIndex !== this.interestedTargetIndex) {
+          return;
+        }
         const character = getCharacterByTargetIndex(targetIndex);
         if (!character) return;
 
@@ -75,6 +108,8 @@ export class MindArTracker {
         onUpdate?.({ found: true, targetIndex, character, boardMatrix });
       },
     });
+
+    this.controller.interestedTargetIndex = this.interestedTargetIndex;
 
     const { dimensions } = this.controller.addImageTargetsFromBuffer(targetsBuffer);
     this.postMatrices = dimensions.map(([markerWidth, markerHeight]) => {
@@ -130,6 +165,7 @@ export class MindArTracker {
     videoEl.width = videoEl.videoWidth || videoEl.width;
     videoEl.height = videoEl.videoHeight || videoEl.height;
     await this.controller.dummyRun(videoEl);
+    this.controller.interestedTargetIndex = this.interestedTargetIndex;
     this.controller.processVideo(videoEl);
   }
 
@@ -144,8 +180,9 @@ export class MindArTracker {
 
   /**
    * Single static image detection for Photo Test mode.
+   * Respects interestedTargetIndex if locked, or checks preferredTargetIndex first.
    */
-  async detectStaticImage(imgEl) {
+  async detectStaticImage(imgEl, preferredTargetIndex = -1) {
     if (!this.controller) return { found: false };
     imgEl.width = imgEl.naturalWidth || imgEl.width;
     imgEl.height = imgEl.naturalHeight || imgEl.height;
@@ -153,7 +190,17 @@ export class MindArTracker {
     await this.controller.dummyRun(imgEl);
     const { featurePoints } = await this.controller.detect(imgEl);
 
-    for (let i = 0; i < this.postMatrices.length; i++) {
+    let indices = [];
+    if (this.interestedTargetIndex !== -1) {
+      indices = [this.interestedTargetIndex];
+    } else {
+      for (let i = 0; i < this.postMatrices.length; i++) indices.push(i);
+      if (preferredTargetIndex >= 0 && preferredTargetIndex < this.postMatrices.length) {
+        indices = [preferredTargetIndex, ...indices.filter((x) => x !== preferredTargetIndex)];
+      }
+    }
+
+    for (const i of indices) {
       const { modelViewTransform } = await this.controller.match(featurePoints, i);
       if (modelViewTransform) {
         let refined = modelViewTransform;
