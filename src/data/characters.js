@@ -1,0 +1,214 @@
+export const BOARD_CONFIG = {
+  SVG_W: 800,
+  SVG_H: 1131,
+  BOARD_CX: 400,
+  BOARD_CY: 620,
+  PX_PER_MM: 3.8,
+  // 680x680 px illustrated tracking square centered at (400, 620)
+  TARGET_SIZE_PX: 680,
+  // 456x456 px inner coloring frame centered inside the 680x680 target
+  DRAW_SIZE_PX: 456,
+  // Physical width of 680 px at 3.8 px/mm (~178.95 mm)
+  TARGET_WIDTH_MM: 680 / 3.8,
+  // Normalized MindAR coordinate extent of the inner coloring box (target width = 1.0, [-0.5, +0.5])
+  INNER_HALF_NORM: (456 / 680) * 0.5,
+  // Clean white margin midpoint between inner box border (0.3353) and outer decorative border (0.365)
+  WHITE_REF_NORM: 0.352,
+};
+
+export const CHARACTERS = [
+  {
+    id: 'power-dog',
+    targetIndex: 0,
+    nameTh: 'หมาจอมพลัง',
+    nameEn: 'Power Dog',
+    badge: 'ใบงานแนะนำ',
+    category: 'animals',
+    categoryLabelTh: 'สัตว์น่ารัก',
+    ageRangeTh: 'อนุบาล - ป.3',
+    durationTh: '15-20 นาที',
+    learningGoalTh: 'ฝึกกล้ามเนื้อมัดเล็กและจินตนาการการจับคู่สี',
+    tintBg: '#FDF1ED',
+    descriptionTh:
+      'ซูเปอร์ฮีโร่สี่ขาจอมพลัง! ระบายสีตัว หู ปลอกคอ-ผ้าคลุม และแขนเบ่งกล้าม แล้วส่องกล้องเพื่อแตะปลุกพลังกระโดด!',
+    glbUrl: './models/power-dog.glb',
+    accentColor: '#E26348',
+    animations: [
+      { id: 'jumpFlex', labelTh: 'กระโดดเบ่งกล้าม', emoji: '💪', shoutTh: 'พลังหมาจอมพลัง!' },
+      { id: 'spin', labelTh: 'หมุนตัวกลางอากาศ', emoji: '🌀', shoutTh: 'ฟิ้ววว หมุนติ้ว!' },
+      { id: 'happy', labelTh: 'กระดิกหางดีใจ', emoji: '🐾', shoutTh: 'โฮ่ง! สนุกจังเลย!' },
+    ],
+    colorZones: [
+      {
+        part: 'body',
+        labelTh: 'ลำตัวและใบหน้า',
+        defaultHex: '#F4A261',
+        samples: [
+          { u: 0.5, v: 0.28, r: 0.05 },
+          { u: 0.5, v: 0.67, r: 0.065 },
+        ],
+      },
+      {
+        part: 'ears',
+        labelTh: 'หูและรอบตา',
+        defaultHex: '#8D5524',
+        samples: [
+          { u: 0.316, v: 0.338, r: 0.042 },
+          { u: 0.684, v: 0.338, r: 0.042 },
+        ],
+      },
+      {
+        part: 'collar',
+        labelTh: 'ปลอกคอและผ้าคลุม',
+        defaultHex: '#E63946',
+        samples: [
+          { u: 0.5, v: 0.49, r: 0.024 },
+          { u: 0.3, v: 0.72, r: 0.04 },
+          { u: 0.7, v: 0.72, r: 0.04 },
+        ],
+      },
+      {
+        part: 'arms',
+        labelTh: 'แขนกล้ามและถุงมือ',
+        defaultHex: '#457B9D',
+        samples: [
+          { u: 0.246, v: 0.526, r: 0.042 },
+          { u: 0.754, v: 0.526, r: 0.042 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'mini-dino',
+    targetIndex: 1,
+    nameTh: 'ไดโนน้อย',
+    nameEn: 'Mini Dino',
+    badge: 'ยอดนิยม',
+    category: 'animals',
+    categoryLabelTh: 'สัตว์น่ารัก',
+    ageRangeTh: 'อนุบาล - ป.4',
+    durationTh: '15-25 นาที',
+    learningGoalTh: 'เรียนรู้เรื่องสัตว์ดึกดำบรรพ์และการระบายสีตามขอบเขต',
+    tintBg: '#ECF6F2',
+    descriptionTh:
+      'ไดโนเสาร์ตัวจิ๋วใจดีที่มีหนามหลังและมงกุฎสุดน่ารัก ระบายสีสันสดใสให้เจ้าไดโนน้อยออกมากระโดดคำรามกัน!',
+    glbUrl: './models/mini-dino.glb',
+    accentColor: '#3E8E72',
+    animations: [
+      { id: 'roarJump', labelTh: 'กระโดดคำราม', emoji: '🦖', shoutTh: 'แง่มมม! ก๊าซซ!' },
+      { id: 'tailDance', labelTh: 'ส่ายหางเต้นรำ', emoji: '🎵', shoutTh: 'แดนซ์กันเถอะ!' },
+      { id: 'spin', labelTh: 'หมุนตัวจอมซน', emoji: '✨', shoutTh: 'ว้าววว!' },
+    ],
+    colorZones: [
+      {
+        part: 'body',
+        labelTh: 'ลำตัวและหัว',
+        defaultHex: '#52B788',
+        samples: [
+          { u: 0.544, v: 0.285, r: 0.05 },
+          { u: 0.412, v: 0.658, r: 0.05 },
+        ],
+      },
+      {
+        part: 'belly',
+        labelTh: 'หน้าท้อง',
+        defaultHex: '#FFE066',
+        samples: [{ u: 0.588, v: 0.662, r: 0.06 }],
+      },
+      {
+        part: 'spikes',
+        labelTh: 'หนามหลัง',
+        defaultHex: '#FF7B00',
+        samples: [
+          { u: 0.368, v: 0.202, r: 0.028 },
+          { u: 0.281, v: 0.509, r: 0.03 },
+        ],
+      },
+      {
+        part: 'accessories',
+        labelTh: 'มงกุฎและผ้าพันคอ',
+        defaultHex: '#8338EC',
+        samples: [
+          { u: 0.478, v: 0.145, r: 0.028 },
+          { u: 0.5, v: 0.465, r: 0.03 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'astro-cat',
+    targetIndex: 2,
+    nameTh: 'แมวอวกาศ',
+    nameEn: 'Astro Cat',
+    badge: 'STEM / อวกาศ',
+    category: 'adventure',
+    categoryLabelTh: 'ผจญภัยและอวกาศ',
+    ageRangeTh: 'ป.1 - ป.6',
+    durationTh: '20-30 นาที',
+    learningGoalTh: 'จุดประกายความสนใจเรื่องอวกาศและเทคโนโลยี AR',
+    tintBg: '#FEF7E6',
+    descriptionTh:
+      'เหมียวจอมซนในชุดนักบินอวกาศพร้อมเจ็ตแพ็ก! ระบายสีชุดอวกาศและไอพ่นแล้วแตะเพื่อให้เหมียวพุ่งทะยานขึ้นฟ้า',
+    glbUrl: './models/astro-cat.glb',
+    accentColor: '#E8A838',
+    animations: [
+      { id: 'rocketBoost', labelTh: 'จุดไอพ่นพุ่งทะยาน', emoji: '🚀', shoutTh: 'เมี้ยว! ทะยานสู่ดวงดาว!' },
+      { id: 'zeroGSpin', labelTh: 'ตีลังกาไร้แรงโน้มถ่วง', emoji: '🪐', shoutTh: 'ลอยตุ๊บป่อง~' },
+      { id: 'happy', labelTh: 'โบกมือทักทาย', emoji: '⭐', shoutTh: 'สวัสดีชาวโลก!' },
+    ],
+    colorZones: [
+      {
+        part: 'body',
+        labelTh: 'หน้าและตัวเหมียว',
+        defaultHex: '#FFD166',
+        samples: [
+          { u: 0.412, v: 0.364, r: 0.032 },
+          { u: 0.5, v: 0.281, r: 0.038 },
+        ],
+      },
+      {
+        part: 'ears',
+        labelTh: 'หูแมวเหมียว',
+        defaultHex: '#FF6B6B',
+        samples: [
+          { u: 0.36, v: 0.202, r: 0.026 },
+          { u: 0.64, v: 0.202, r: 0.026 },
+        ],
+      },
+      {
+        part: 'suit',
+        labelTh: 'ชุดนักบินอวกาศ',
+        defaultHex: '#4EA8DE',
+        samples: [
+          { u: 0.5, v: 0.636, r: 0.055 },
+          { u: 0.421, v: 0.846, r: 0.032 },
+        ],
+      },
+      {
+        part: 'jetpack',
+        labelTh: 'ปีกและเจ็ตแพ็ก',
+        defaultHex: '#7209B7',
+        samples: [
+          { u: 0.298, v: 0.627, r: 0.038 },
+          { u: 0.702, v: 0.627, r: 0.038 },
+        ],
+      },
+    ],
+  },
+];
+
+export function getCharacterById(id) {
+  return CHARACTERS.find((c) => c.id === id) || CHARACTERS[0];
+}
+
+export function getCharacterByTargetIndex(targetIndex) {
+  return CHARACTERS.find((c) => c.targetIndex === targetIndex) || null;
+}
+
+export function getDefaultColorsMap(character) {
+  const map = {};
+  for (const z of character.colorZones) {
+    map[z.part] = z.defaultHex;
+  }
+  return map;
+}

@@ -1,0 +1,187 @@
+/**
+ * Kid-friendly 456x456 vector coloring-book line art with data-zone attributes
+ * aligned 1:1 with CHARACTERS[i].colorZones sample coordinates.
+ */
+
+function f(fillMap, zone, fallback = '#FFFFFF') {
+  if (!fillMap || !fillMap[zone]) return fallback;
+  return fillMap[zone];
+}
+
+export function getIllustrationInnerMarkup(characterId, fillMap = null) {
+  const stroke = '#1E1E24';
+
+  if (characterId === 'mini-dino') {
+    const cBody = f(fillMap, 'body');
+    const cBelly = f(fillMap, 'belly');
+    const cSpikes = f(fillMap, 'spikes');
+    const cAcc = f(fillMap, 'accessories');
+
+    return `
+      <!-- Tail -->
+      <path data-zone="body" d="M 152 335 C 95 340, 72 308, 68 278 C 98 292, 126 294, 162 280 Z"
+        fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Back & Head Spikes -->
+      <polygon data-zone="spikes" points="184,82 152,78 168,112" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-zone="spikes" points="164,126 128,132 150,162" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-zone="spikes" points="154,178 114,188 144,218" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <polygon data-zone="spikes" points="148,220 106,236 142,262" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Back Leg -->
+      <path data-zone="body" d="M 178 355 L 170 404 C 170 416, 206 416, 210 404 L 210 358 Z"
+        fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Front Leg -->
+      <path data-zone="body" d="M 248 355 L 252 404 C 252 416, 292 416, 294 404 L 288 354 Z"
+        fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Chubby Body -->
+      <ellipse data-zone="body" cx="228" cy="300" rx="84" ry="80"
+        fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
+      <!-- Big Oval Belly -->
+      <ellipse data-zone="belly" cx="268" cy="304" rx="46" ry="58"
+        fill="${cBelly}" stroke="${stroke}" stroke-width="5"/>
+      <!-- Belly Stripes (decor) -->
+      <path d="M 238 282 Q 268 290 298 282 M 234 314 Q 268 322 302 314"
+        fill="none" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Head -->
+      <path data-zone="body" d="M 166 148 C 160 98, 206 76, 258 84 C 318 92, 344 134, 330 168 C 318 194, 272 204, 224 202 C 186 200, 170 176, 166 148 Z"
+        fill="${cBody}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
+      <!-- Bandana -->
+      <path data-zone="accessories" d="M 180 198 Q 228 216 284 198 L 274 234 Q 228 248 186 232 Z"
+        fill="${cAcc}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Cute Crown -->
+      <polygon data-zone="accessories" points="190,84 194,48 214,68 228,42 242,68 258,50 256,86"
+        fill="${cAcc}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <!-- Cute T-Rex Arm -->
+      <path data-zone="body" d="M 284 250 C 316 244, 326 266, 304 274 C 292 278, 282 272, 280 264"
+        fill="${cBody}" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Eyes, Smile, Nostrils -->
+      <circle cx="246" cy="128" r="14" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
+      <circle cx="250" cy="127" r="7.5" fill="${stroke}"/>
+      <circle cx="253" cy="123" r="3" fill="#FFFFFF"/>
+      <circle cx="308" cy="128" r="3.5" fill="${stroke}"/>
+      <path d="M 250 168 Q 282 184 316 164" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="212" cy="156" r="10" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="4 4"/>
+    `;
+  }
+
+  if (characterId === 'astro-cat') {
+    const cBody = f(fillMap, 'body');
+    const cEars = f(fillMap, 'ears');
+    const cSuit = f(fillMap, 'suit');
+    const cJet = f(fillMap, 'jetpack');
+
+    return `
+      <!-- Jetpack Wings & Thrusters -->
+      <path data-zone="jetpack" d="M 164 250 L 96 276 L 106 328 L 166 312 Z"
+        fill="${cJet}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path data-zone="jetpack" d="M 292 250 L 360 276 L 350 328 L 290 312 Z"
+        fill="${cJet}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Flames -->
+      <path d="M 124 326 Q 134 362 146 324 M 310 324 Q 322 362 332 326"
+        fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Space Boots & Legs -->
+      <path data-zone="suit" d="M 176 340 L 172 396 C 172 414, 214 414, 214 396 L 214 342 Z"
+        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path data-zone="suit" d="M 242 342 L 242 396 C 242 414, 284 414, 284 396 L 280 340 Z"
+        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Space Arms -->
+      <path data-zone="suit" d="M 164 246 C 130 242, 118 214, 134 196 C 148 184, 166 206, 174 228 Z"
+        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path data-zone="suit" d="M 292 246 C 326 242, 338 214, 322 196 C 308 184, 290 206, 282 228 Z"
+        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Space Suit Torso -->
+      <rect data-zone="suit" x="166" y="232" width="124" height="120" rx="44"
+        fill="${cSuit}" stroke="${stroke}" stroke-width="6"/>
+      <!-- Chest Star Control -->
+      <rect x="198" y="266" width="60" height="40" rx="10" fill="#FFFFFF" stroke="${stroke}" stroke-width="4"/>
+      <circle cx="215" cy="286" r="6" fill="${stroke}"/>
+      <line x1="229" y1="280" x2="246" y2="280" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="229" y1="292" x2="246" y2="292" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+      <!-- Cat Ears -->
+      <polygon data-zone="ears" points="146,126 144,64 194,100" fill="${cEars}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon data-zone="ears" points="310,126 312,64 262,100" fill="${cEars}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Helmet Outer Ring -->
+      <circle cx="228" cy="154" r="88" fill="#FFFFFF" stroke="${stroke}" stroke-width="6"/>
+      <!-- Cat Head Inside Helmet -->
+      <circle data-zone="body" cx="228" cy="158" r="66" fill="${cBody}" stroke="${stroke}" stroke-width="5.5"/>
+      <!-- Cat Face Features -->
+      <circle cx="204" cy="150" r="10" fill="${stroke}"/>
+      <circle cx="252" cy="150" r="10" fill="${stroke}"/>
+      <circle cx="207" cy="146" r="3.5" fill="#FFFFFF"/>
+      <circle cx="255" cy="146" r="3.5" fill="#FFFFFF"/>
+      <polygon points="222,164 234,164 228,172" fill="${stroke}"/>
+      <path d="M 212 178 Q 222 186 228 176 Q 234 186 244 178" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Whiskers -->
+      <line x1="172" y1="158" x2="192" y2="162" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="170" y1="172" x2="192" y2="170" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="284" y1="158" x2="264" y2="162" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="286" y1="172" x2="264" y2="170" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Helmet Collar Rim -->
+      <rect x="172" y="216" width="112" height="22" rx="11" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
+    `;
+  }
+
+  // Default: Power Dog (หมาจอมพลัง)
+  const cBody = f(fillMap, 'body');
+  const cEars = f(fillMap, 'ears');
+  const cCollar = f(fillMap, 'collar');
+  const cArms = f(fillMap, 'arms');
+
+  return `
+    <!-- Flowing Superhero Cape -->
+    <path data-zone="collar" d="M 164 238 L 96 360 Q 150 388 182 362 Z"
+      fill="${cCollar}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+    <path data-zone="collar" d="M 292 238 L 360 360 Q 306 388 274 362 Z"
+      fill="${cCollar}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+    <!-- Hero Legs & Boots -->
+    <path data-zone="body" d="M 176 350 L 170 404 C 170 418, 212 418, 212 404 L 212 350 Z"
+      fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+    <path data-zone="body" d="M 244 350 L 244 404 C 244 418, 286 418, 286 404 L 280 350 Z"
+      fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+    <!-- Muscular Torso -->
+    <ellipse data-zone="body" cx="228" cy="304" rx="74" ry="72"
+      fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
+    <!-- Chest Star Emblem -->
+    <polygon points="228,258 236,276 256,278 240,292 245,312 228,301 211,312 216,292 200,278 220,276"
+      fill="#FFFFFF" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Flexing Left Arm & Glove -->
+    <path data-zone="arms" d="M 158 264 C 122 274, 88 258, 92 222 C 95 196, 118 190, 134 202 C 138 220, 140 232, 162 238 Z"
+      fill="${cArms}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+    <circle data-zone="arms" cx="114" cy="192" r="22" fill="${cArms}" stroke="${stroke}" stroke-width="5.5"/>
+    <!-- Flexing Right Arm & Glove -->
+    <path data-zone="arms" d="M 298 264 C 334 274, 368 258, 364 222 C 361 196, 338 190, 322 202 C 318 220, 316 232, 294 238 Z"
+      fill="${cArms}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+    <circle data-zone="arms" cx="342" cy="192" r="22" fill="${cArms}" stroke="${stroke}" stroke-width="5.5"/>
+    <!-- Superhero Collar -->
+    <rect data-zone="collar" x="168" y="212" width="120" height="24" rx="12"
+      fill="${cCollar}" stroke="${stroke}" stroke-width="5.5"/>
+    <circle cx="228" cy="236" r="12" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
+    <!-- Floppy Ears (colored via ears zone) -->
+    <ellipse data-zone="ears" cx="144" cy="154" rx="28" ry="48" transform="rotate(14 144 154)"
+      fill="${cEars}" stroke="${stroke}" stroke-width="6"/>
+    <ellipse data-zone="ears" cx="312" cy="154" rx="28" ry="48" transform="rotate(-14 312 154)"
+      fill="${cEars}" stroke="${stroke}" stroke-width="6"/>
+    <!-- Dog Head -->
+    <ellipse data-zone="body" cx="228" cy="146" rx="74" ry="66"
+      fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
+    <!-- Hero Eye Patches -->
+    <circle data-zone="ears" cx="196" cy="144" r="22" fill="${cEars}" stroke="${stroke}" stroke-width="4"/>
+    <circle data-zone="ears" cx="260" cy="144" r="22" fill="${cEars}" stroke="${stroke}" stroke-width="4"/>
+    <!-- Snout -->
+    <ellipse cx="228" cy="174" rx="34" ry="23" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
+    <!-- Eyes & Sparkles -->
+    <circle cx="196" cy="144" r="10.5" fill="${stroke}"/>
+    <circle cx="260" cy="144" r="10.5" fill="${stroke}"/>
+    <circle cx="199" cy="140" r="3.8" fill="#FFFFFF"/>
+    <circle cx="263" cy="140" r="3.8" fill="#FFFFFF"/>
+    <!-- Big Nose & Happy Smile -->
+    <ellipse cx="228" cy="166" rx="13" ry="9" fill="${stroke}"/>
+    <path d="M 212 182 Q 228 196 244 182" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
+  `;
+}
+
+export function buildIllustrationSvg(characterId, fillMap = null) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 456" width="456" height="456">
+    <rect x="0" y="0" width="456" height="456" fill="#FFFFFF"/>
+    ${getIllustrationInnerMarkup(characterId, fillMap)}
+  </svg>`;
+}

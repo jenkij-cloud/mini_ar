@@ -1,0 +1,22 @@
+{
+  "name": "coloralive-ar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ColorAlive AR - สมุดระบายสี AR มีชีวิต (WebAR Coloring Book with Three.js & js-aruco2)",
+  "scripts": {
+    "dev": "vite --host",
+    "dev:https": "vite --host --mode https",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "mind-ar": "^1.2.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.0.0",
+    "vite": "^6.2.0"
+  }
+}
