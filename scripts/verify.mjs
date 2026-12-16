@@ -26,8 +26,23 @@ for (const char of CHARACTERS) {
   }
 }
 console.log('   OK: 4 characters, unique targetIndex 0..3, speech + sample coordinates valid.');
-assert(fs.existsSync('public/models/ghost-rider-cat.glb'), 'Missing public/models/ghost-rider-cat.glb');
-console.log('   OK: public/models/ghost-rider-cat.glb exists.');
+for (const char of CHARACTERS) {
+  const relPath = char.glbUrl.replace(/^\.\//, 'public/');
+  assert(fs.existsSync(relPath), `Missing model file: ${relPath}`);
+  const glbBuf = fs.readFileSync(relPath);
+  assert.equal(glbBuf.toString('utf8', 0, 4), 'glTF', `Invalid glTF magic header in ${relPath}`);
+  const jsonLen = glbBuf.readUInt32LE(12);
+  const gltfJson = JSON.parse(glbBuf.toString('utf8', 20, 20 + jsonLen));
+  const matNames = new Set((gltfJson.materials || []).map((m) => (m.name || '').toLowerCase()));
+  for (const z of char.colorZones) {
+    const expected = (z.matchMaterials || [z.part]).map((x) => x.toLowerCase());
+    assert(
+      expected.some((name) => matNames.has(name)),
+      `Model ${relPath} missing material for zone ${z.part} (expected: ${expected.join(',')})`
+    );
+  }
+}
+console.log('   OK: All 4 .glb files present in public/models/ with matching color-zone materials.');
 
 // 2. Validate QR-free illustrated worksheets, header QR code, & tracking targets
 console.log('2) Validating illustrated tracking targets, header QR, and A4 sheets...');

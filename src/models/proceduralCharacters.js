@@ -2,6 +2,7 @@ import * as THREE from 'three';
 
 function makeMat(hex, opts = {}) {
   return new THREE.MeshStandardMaterial({
+    name: opts.name || '',
     color: new THREE.Color(hex),
     roughness: opts.roughness ?? 0.52,
     metalness: opts.metalness ?? 0.08,
@@ -48,6 +49,10 @@ function createStarBadgeMesh(size = 16) {
 }
 
 function attachSharedController(root, partMaterials, badgeMesh, updateFn, defaultColors) {
+  for (const [part, mat] of Object.entries(partMaterials)) {
+    if (mat && !mat.name) mat.name = part;
+  }
+  if (badgeMesh) badgeMesh.name = 'paper_shield';
   const state = {
     currentAnim: 'idle',
     animTime: 0,
@@ -143,6 +148,7 @@ export function buildPowerDog(defaultColors) {
   const goldMat = makeMat('#FFD166', { roughness: 0.3, metalness: 0.25 });
 
   const bodyGroup = new THREE.Group();
+  bodyGroup.name = 'bodyGroup';
   root.add(bodyGroup);
 
   // Legs + Boots
@@ -206,6 +212,7 @@ export function buildPowerDog(defaultColors) {
 
   // Flowing Hero Cape
   const capePivot = new THREE.Group();
+  capePivot.name = 'capePivot';
   capePivot.position.set(0, 66, -15);
   const capeGeo = new THREE.BoxGeometry(38, 44, 2.5);
   const capeMesh = new THREE.Mesh(capeGeo, mats.collar);
@@ -216,6 +223,7 @@ export function buildPowerDog(defaultColors) {
 
   // Wagging Tail
   const tailPivot = new THREE.Group();
+  tailPivot.name = 'tailPivot';
   tailPivot.position.set(0, 32, -21);
   const tailGeo = new THREE.CapsuleGeometry(4.5, 16, 6, 12);
   const tailMesh = new THREE.Mesh(tailGeo, mats.ears);
@@ -226,7 +234,9 @@ export function buildPowerDog(defaultColors) {
 
   // Flexing Hero Arms (with bicep bulge!)
   function createArm(side) {
+    const prefix = side < 0 ? 'left' : 'right';
     const pivot = new THREE.Group();
+    pivot.name = `${prefix}ArmPivot`;
     pivot.position.set(side * 25, 57, 2);
 
     const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(6.5, 11, 8, 12), mats.arms);
@@ -235,10 +245,12 @@ export function buildPowerDog(defaultColors) {
     pivot.add(upperArm);
 
     const bicep = new THREE.Mesh(new THREE.SphereGeometry(8.5, 16, 14), mats.arms);
+    bicep.name = `${prefix}Bicep`;
     bicep.position.set(side * 8, -2, 2);
     pivot.add(bicep);
 
     const forearmPivot = new THREE.Group();
+    forearmPivot.name = `${prefix}ForearmPivot`;
     forearmPivot.position.set(side * 12, -11, 2);
 
     const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(6.5, 10, 8, 12), mats.arms);
@@ -260,6 +272,7 @@ export function buildPowerDog(defaultColors) {
 
   // Cute Expressive Head
   const headGroup = new THREE.Group();
+  headGroup.name = 'headGroup';
   headGroup.position.set(0, 88, 3);
   bodyGroup.add(headGroup);
 
@@ -303,6 +316,7 @@ export function buildPowerDog(defaultColors) {
   earGeo.scale(1.15, 1.0, 0.55);
 
   const leftEarPivot = new THREE.Group();
+  leftEarPivot.name = 'leftEarPivot';
   leftEarPivot.position.set(-22, 11, 0);
   const leftEar = new THREE.Mesh(earGeo, mats.ears);
   leftEar.position.set(-4, -10, 0);
@@ -310,6 +324,7 @@ export function buildPowerDog(defaultColors) {
   leftEarPivot.add(leftEar);
 
   const rightEarPivot = new THREE.Group();
+  rightEarPivot.name = 'rightEarPivot';
   rightEarPivot.position.set(22, 11, 0);
   const rightEar = new THREE.Mesh(earGeo, mats.ears);
   rightEar.position.set(4, -10, 0);
@@ -438,6 +453,7 @@ export function buildMiniDino(defaultColors) {
   const eyeWhiteMat = makeMat('#FFFFFF', { roughness: 0.2 });
 
   const bodyGroup = new THREE.Group();
+  bodyGroup.name = 'bodyGroup';
   root.add(bodyGroup);
 
   // Chubby Legs
@@ -479,6 +495,7 @@ export function buildMiniDino(defaultColors) {
 
   // Tail
   const tailPivot = new THREE.Group();
+  tailPivot.name = 'tailPivot';
   tailPivot.position.set(0, 28, -22);
   const tail = new THREE.Mesh(new THREE.ConeGeometry(13, 38, 16), mats.body);
   tail.rotation.x = -Math.PI / 2 + 0.35;
@@ -497,6 +514,7 @@ export function buildMiniDino(defaultColors) {
 
   // Head
   const headGroup = new THREE.Group();
+  headGroup.name = 'headGroup';
   headGroup.position.set(0, 86, 6);
   bodyGroup.add(headGroup);
 
@@ -605,6 +623,7 @@ export function buildAstroCat(defaultColors) {
   const flameMat = makeMat('#FF9F1C', { emissive: '#FF5400', emissiveIntensity: 0.9 });
 
   const bodyGroup = new THREE.Group();
+  bodyGroup.name = 'bodyGroup';
   root.add(bodyGroup);
 
   // Space Boots
@@ -649,15 +668,18 @@ export function buildAstroCat(defaultColors) {
 
   // Space Arms
   const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(6, 16, 8, 12), mats.suit);
+  leftArm.name = 'leftArm';
   leftArm.position.set(-24, 48, 3);
   leftArm.rotation.z = 0.5;
   const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(6, 16, 8, 12), mats.suit);
+  rightArm.name = 'rightArm';
   rightArm.position.set(24, 48, 3);
   rightArm.rotation.z = -0.5;
   bodyGroup.add(leftArm, rightArm);
 
   // Cat Head + Helmet
   const headGroup = new THREE.Group();
+  headGroup.name = 'headGroup';
   headGroup.position.set(0, 86, 0);
   bodyGroup.add(headGroup);
 

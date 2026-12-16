@@ -100,15 +100,27 @@ export async function loadCharacterModel(character, initialColors = null) {
     const hasEmbeddedAnims = Boolean(gltf.animations?.length);
     const mixer = hasEmbeddedAnims ? new THREE.AnimationMixer(model) : null;
     const actions = {};
+    let idleClip = null;
     if (mixer) {
       for (const clip of gltf.animations) {
-        actions[clip.name.toLowerCase()] = mixer.clipAction(clip);
+        const act = mixer.clipAction(clip);
+        actions[clip.name.toLowerCase()] = act;
       }
-      const idleClip = actions.idle || Object.values(actions)[0];
-      if (idleClip) idleClip.play();
+      idleClip = actions.idle || Object.values(actions)[0] || null;
+      if (idleClip) {
+        idleClip.setLoop(THREE.LoopRepeat, Infinity);
+        idleClip.play();
+      }
+      mixer.addEventListener('finished', () => {
+        if (idleClip && currentAction && currentAction !== idleClip) {
+          idleClip.reset().fadeIn(0.18).play();
+          currentAction.fadeOut(0.18);
+          currentAction = idleClip;
+        }
+      });
     }
 
-    let currentAction = actions.idle || Object.values(actions)[0] || null;
+    let currentAction = idleClip;
     const procState = { currentAnim: 'idle', animTime: 0 };
 
     let paperTex = null;
@@ -157,16 +169,22 @@ export async function loadCharacterModel(character, initialColors = null) {
 
     function playAnimation(animId) {
       if (mixer) {
+        const key = (animId || '').toLowerCase();
         const target =
-          actions[(animId || '').toLowerCase()] ||
-          Object.entries(actions).find(([k]) => k.includes((animId || '').toLowerCase()))?.[1] ||
-          Object.values(actions)[0];
-        if (!target || target === currentAction) {
-          if (target) target.reset().play();
+          actions[key] ||
+          Object.entries(actions).find(([k]) => k.includes(key))?.[1] ||
+          idleClip;
+        if (!target) return;
+        const isIdle = target === idleClip;
+        target.setLoop(isIdle ? THREE.LoopRepeat : THREE.LoopOnce, isIdle ? Infinity : 1);
+        target.clampWhenFinished = !isIdle;
+
+        if (target === currentAction) {
+          target.reset().play();
           return;
         }
-        target.reset().fadeIn(0.2).play();
-        if (currentAction) currentAction.fadeOut(0.2);
+        target.reset().fadeIn(0.16).play();
+        if (currentAction) currentAction.fadeOut(0.16);
         currentAction = target;
         return;
       }

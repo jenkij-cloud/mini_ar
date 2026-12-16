@@ -1,8 +1,11 @@
-วางไฟล์โมเดล 3 มิติ (.glb) ที่ปั้นจาก Blender ไว้ในโฟลเดอร์นี้
-ตัวอย่างชื่อไฟล์:
-- power-dog.glb  (หมาจอมพลัง)
-- mini-dino.glb  (ไดโนน้อย)
-- astro-cat.glb  (แมวอวกาศ)
+โฟลเดอร์เก็บไฟล์โมเดล 3 มิติ (.glb) ทั้งหมดของโปรเจกต์ ColorAlive AR
 
-หากยังไม่มีไฟล์ .glb ระบบจะใช้โมเดล 3 มิติสำเร็จรูป (Procedural 3D Model) ให้อัตโนมัติ
-ดูรายละเอียดการตั้งชื่อ Material และ Animation ได้ในไฟล์ BLENDER_GUIDE.md
+รายการไฟล์โมเดลในโฟลเดอร์นี้:
+- power-dog.glb       → หมาจอมพลัง (Target 0)
+- mini-dino.glb       → ไดโนน้อย (Target 1)
+- astro-cat.glb       → แมวอวกาศ (Target 2)
+- ghost-rider-cat.glb → แมวซิ่งไฟลุก (Target 3)
+
+สามารถนำไฟล์ที่ปั้นเองจาก Blender มาวางทับชื่อเดิมเพื่อเปลี่ยนโมเดลได้ทันที
+หรือเปิดหน้า "ทดสอบ .glb" (#tester) บนเว็บเพื่อลากวางตรวจสอบ Material และ Animation
+ดูรายละเอียดการตั้งชื่อเพิ่มเติมได้ใน BLENDER_GUIDE.md
