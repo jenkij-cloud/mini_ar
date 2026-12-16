@@ -33,6 +33,10 @@ function drawCornerBadge(cx, cy, shapeType, fill = INK) {
     inner = `<path d="M 3 -11 A 11 11 0 1 0 10 7 A 8.5 8.5 0 1 1 3 -11 Z" fill="#FFFFFF"/>`;
   } else if (shapeType === 'flame') {
     inner = `<path d="M 1 -13 C 6 -7, 10 -2, 9 5 C 8 11, 4 14, 0 14 C -5 14, -9 10, -9 4 C -9 -1, -5 -4, -3 -8 C -1 -5, 1 -8, 1 -13 Z" fill="#FFFFFF"/>`;
+  } else if (shapeType === 'gear') {
+    inner = `<circle cx="0" cy="0" r="10" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-dasharray="4 3"/><circle cx="0" cy="0" r="4.5" fill="#FFFFFF"/>`;
+  } else if (shapeType === 'pine') {
+    inner = `<polygon points="0,-13 -11,4 -4,4 -11,12 11,12 4,4 11,4" fill="#FFFFFF"/>`;
   }
 
   return `
@@ -176,6 +180,25 @@ function drawWheel(cx, cy, s = 1) {
   `;
 }
 
+function drawGearIcon(cx, cy, s = 1) {
+  return `
+    <g transform="translate(${cx},${cy}) scale(${s})">
+      <circle cx="0" cy="0" r="14" fill="#4EA8DE" stroke="${INK}" stroke-width="3.6"/>
+      <circle cx="0" cy="0" r="17" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="6 6"/>
+      <circle cx="0" cy="0" r="6" fill="#FFFFFF" stroke="${INK}" stroke-width="2.5"/>
+    </g>
+  `;
+}
+
+function drawPineTree(cx, cy, s = 1) {
+  return `
+    <g transform="translate(${cx},${cy}) scale(${s})">
+      <polygon points="0,-21 -14,-1 -6,-1 -16,13 16,13 6,-1 14,-1" fill="#3E8E72" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/>
+      <rect x="-4" y="13" width="8" height="7" fill="#8D5524" stroke="${INK}" stroke-width="2.4"/>
+    </g>
+  `;
+}
+
 function drawSharedFrameBase() {
   return `
     <rect x="6" y="6" width="668" height="668" rx="34" fill="#FFFFFF" stroke="${INK}" stroke-width="7"/>
@@ -306,6 +329,84 @@ export function getDecorativeBorderMarkup(characterId) {
     ].join('');
 
     return `<g class="deco-border" data-theme="ghost-rider-cat">${base}${items}</g>`;
+  }
+
+  if (characterId === 'happy-robot') {
+    const items = [
+      drawCornerBadge(50, 50, 'gear', '#4EA8DE'),
+      drawCornerBadge(630, 50, 'bolt', INK),
+      drawCornerBadge(630, 630, 'star', '#E26348'),
+      drawCornerBadge(50, 630, 'heart', INK),
+      // Top
+      drawBolt(140, 50, 1.1, 10),
+      drawGearIcon(224, 50, 1.0),
+      drawStar(304, 50, 15, '#E8A838', 0.2),
+      drawGearIcon(384, 50, 0.95),
+      drawBolt(464, 50, 1.1, -15),
+      drawStar(544, 50, 15, INK, 0.35),
+      // Bottom
+      drawStar(142, 630, 15, '#E8A838', 0.1),
+      drawGearIcon(224, 630, 1.0),
+      drawBolt(304, 630, 1.1, 18),
+      drawGearIcon(384, 630, 1.0),
+      drawStar(464, 630, 15, INK, 0.4),
+      drawBolt(544, 630, 1.1, -10),
+      // Left
+      drawGearIcon(50, 142, 1.0),
+      drawBolt(50, 224, 1.1, 12),
+      drawStar(50, 304, 15, INK, 0.2),
+      drawGearIcon(50, 386, 0.95),
+      drawBolt(50, 468, 1.1, -12),
+      drawStar(50, 548, 15, '#E26348', 0.3),
+      // Right
+      drawStar(630, 142, 15, INK, 0.15),
+      drawGearIcon(630, 224, 1.0),
+      drawBolt(630, 306, 1.1, -14),
+      drawStar(630, 388, 15, '#E8A838', 0.25),
+      drawGearIcon(630, 468, 1.0),
+      drawBolt(630, 548, 1.1, 14),
+    ].join('');
+
+    return `<g class="deco-border" data-theme="happy-robot">${base}${items}</g>`;
+  }
+
+  if (characterId === 'clever-fox') {
+    const items = [
+      drawCornerBadge(50, 50, 'pine', '#3E8E72'),
+      drawCornerBadge(630, 50, 'paw', INK),
+      drawCornerBadge(630, 630, 'leaf', '#E26348'),
+      drawCornerBadge(50, 630, 'star', INK),
+      // Top
+      drawLeaf(142, 50, 1.1, 28),
+      drawPaw(224, 50, 1.05, 16),
+      drawPineTree(304, 50, 1.0),
+      drawStar(384, 50, 15, '#E8A838', 0.2),
+      drawLeaf(464, 50, 1.1, -30),
+      drawPaw(544, 50, 1.05, -18),
+      // Bottom
+      drawPaw(142, 630, 1.05, -20),
+      drawPineTree(224, 630, 1.0),
+      drawLeaf(304, 630, 1.1, 35),
+      drawStar(384, 630, 15, '#E26348', 0.3),
+      drawPaw(464, 630, 1.05, 15),
+      drawPineTree(544, 630, 1.0),
+      // Left
+      drawLeaf(50, 142, 1.1, -45),
+      drawPaw(50, 224, 1.05, 22),
+      drawPineTree(50, 306, 1.0),
+      drawStar(50, 386, 15, INK, 0.15),
+      drawLeaf(50, 468, 1.1, 50),
+      drawPaw(50, 548, 1.05, -16),
+      // Right
+      drawPineTree(630, 142, 1.0),
+      drawLeaf(630, 224, 1.1, -38),
+      drawPaw(630, 306, 1.05, -24),
+      drawStar(630, 388, 15, '#E8A838', 0.4),
+      drawPineTree(630, 468, 1.0),
+      drawLeaf(630, 548, 1.1, 32),
+    ].join('');
+
+    return `<g class="deco-border" data-theme="clever-fox">${base}${items}</g>`;
   }
 
   // Default: Power Dog (bold corner stamps + stars, bones, paws, shields, lightning bolts)

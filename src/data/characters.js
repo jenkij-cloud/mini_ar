@@ -256,6 +256,98 @@ export const CHARACTERS = [
       },
     ],
   },
+  {
+    id: 'happy-robot',
+    targetIndex: 4,
+    nameTh: 'หุ่นยนต์จอมซน',
+    nameEn: 'Happy Robot',
+    speechTh: 'หุ่นยนต์จอมซน',
+    speechEn: 'Happy Robot',
+    badge: 'แอนิเมชัน 3D จริง',
+    category: 'adventure',
+    categoryLabelTh: 'ผจญภัยและอวกาศ',
+    ageRangeTh: 'อนุบาล - ป.6',
+    durationTh: '15-20 นาที',
+    learningGoalTh: 'จุดประกายความสนใจด้านหุ่นยนต์และการเคลื่อนไหว 3 มิติ',
+    tintBg: '#EEF6FB',
+    descriptionTh:
+      'หุ่นยนต์สุดน่ารักพร้อมท่าเต้น กระโดด และโบกมือมากถึง 14 ท่า! ระบายสีเกราะ แขนขา และหน้าจอแล้วแตะเพื่อเล่นท่าทางได้ทันที',
+    glbUrl: './models/happy-robot.glb',
+    accentColor: '#4EA8DE',
+    animations: [
+      { id: 'Jump', labelTh: 'กระโดดดีใจ', emoji: '🤖', shoutTh: 'บี๊บๆ! กระโดดสูง!' },
+      { id: 'Dance', labelTh: 'เต้นรำสุดมันส์', emoji: '🎵', shoutTh: 'แดนซ์กันเถอะ!' },
+      { id: 'Wave', labelTh: 'โบกมือทักทาย', emoji: '👋', shoutTh: 'สวัสดีเพื่อนๆ!' },
+      { id: 'ThumbsUp', labelTh: 'ยกนิ้วเยี่ยม', emoji: '👍', shoutTh: 'เยี่ยมไปเลย!' },
+    ],
+    colorZones: [
+      {
+        part: 'body',
+        labelTh: 'เกราะและลำตัว',
+        defaultHex: '#F4A236',
+        matchMaterials: ['Main'],
+        samples: [
+          { u: 0.5, v: 0.62, r: 0.06 },
+          { u: 0.5, v: 0.25, r: 0.042 },
+        ],
+      },
+      {
+        part: 'limbs',
+        labelTh: 'แขน ขา และข้อต่อ',
+        defaultHex: '#9E9B93',
+        matchMaterials: ['Grey'],
+        samples: [
+          { u: 0.24, v: 0.58, r: 0.038 },
+          { u: 0.76, v: 0.58, r: 0.038 },
+          { u: 0.42, v: 0.85, r: 0.032 },
+        ],
+      },
+      {
+        part: 'visor',
+        labelTh: 'หน้าจอและรายละเอียด',
+        defaultHex: '#2B2B30',
+        matchMaterials: ['Black'],
+        samples: [{ u: 0.5, v: 0.36, r: 0.032 }],
+      },
+    ],
+  },
+  {
+    id: 'clever-fox',
+    targetIndex: 5,
+    nameTh: 'จิ้งจอกน้อย',
+    nameEn: 'Clever Fox',
+    speechTh: 'จิ้งจอกน้อย',
+    speechEn: 'Clever Fox',
+    badge: 'แอนิเมชัน 3D จริง',
+    category: 'animals',
+    categoryLabelTh: 'สัตว์น่ารัก',
+    ageRangeTh: 'อนุบาล - ป.4',
+    durationTh: '15-20 นาที',
+    learningGoalTh: 'เรียนรู้เรื่องสัตว์ป่าและการจับคู่สีขนธรรมชาติ',
+    tintBg: '#FFF4E6',
+    descriptionTh:
+      'เจ้าจิ้งจอกหางฟูแสนฉลาดพร้อมท่าวิ่งและเดินสำรวจป่า ระบายสีขนตามจินตนาการแล้วส่องกล้องดูมันวิ่งบนโต๊ะ!',
+    glbUrl: './models/clever-fox.glb',
+    accentColor: '#E26348',
+    animations: [
+      { id: 'Run', labelTh: 'วิ่งซนกลางป่า', emoji: '🦊', shoutTh: 'ฟิ้วว! วิ่งปรู๊ด!' },
+      { id: 'Walk', labelTh: 'เดินสำรวจป่า', emoji: '🐾', shoutTh: 'ต๊อกแต๊ก~' },
+      { id: 'Survey', labelTh: 'เหลียวซ้ายแลขวา', emoji: '👀', shoutTh: 'เอ๊ะ นั่นอะไรนะ?' },
+    ],
+    colorZones: [
+      {
+        part: 'coat',
+        labelTh: 'ขนลำตัวและหางจิ้งจอก',
+        defaultHex: '#FFFFFF',
+        matchMaterials: ['fox_material'],
+        samples: [
+          { u: 0.5, v: 0.34, r: 0.05 },
+          { u: 0.48, v: 0.65, r: 0.06 },
+          { u: 0.74, v: 0.62, r: 0.04 },
+        ],
+      },
+    ],
+  },
 ];
 
 export function getCharacterById(id) {

@@ -25,7 +25,7 @@ for (const char of CHARACTERS) {
     }
   }
 }
-console.log('   OK: 4 characters, unique targetIndex 0..3, speech + sample coordinates valid.');
+console.log(`   OK: ${CHARACTERS.length} characters, unique targetIndex 0..${CHARACTERS.length - 1}, speech + sample coordinates valid.`);
 for (const char of CHARACTERS) {
   const relPath = char.glbUrl.replace(/^\.\//, 'public/');
   assert(fs.existsSync(relPath), `Missing model file: ${relPath}`);
@@ -42,7 +42,7 @@ for (const char of CHARACTERS) {
     );
   }
 }
-console.log('   OK: All 4 .glb files present in public/models/ with matching color-zone materials.');
+console.log(`   OK: All ${CHARACTERS.length} .glb files present in public/models/ with matching color-zone materials.`);
 
 // 2. Validate QR-free illustrated worksheets, header QR code, & tracking targets
 console.log('2) Validating illustrated tracking targets, header QR, and A4 sheets...');

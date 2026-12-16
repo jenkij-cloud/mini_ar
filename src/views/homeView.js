@@ -258,7 +258,9 @@ export function mountHomeView(container) {
         <pre>public/models/power-dog.glb       → หมาจอมพลัง (Target 0)
 public/models/mini-dino.glb       → ไดโนน้อย (Target 1)
 public/models/astro-cat.glb       → แมวอวกาศ (Target 2)
-public/models/ghost-rider-cat.glb → แมวซิ่งไฟลุก (Target 3)</pre>
+public/models/ghost-rider-cat.glb → แมวซิ่งไฟลุก (Target 3)
+public/models/happy-robot.glb     → หุ่นยนต์จอมซน (Target 4)
+public/models/clever-fox.glb      → จิ้งจอกน้อย (Target 5)</pre>
         <div style="margin-top:14px;display:flex;justify-content:flex-end">
           <a href="#tester" class="btn btn-primary btn-sm" id="modal-to-tester">
             ${icon('upload', 15)} เปิดหน้าลากวางทดสอบไฟล์ .glb ทันที

@@ -167,6 +167,90 @@ export function getIllustrationInnerMarkup(characterId, fillMap = null) {
     `;
   }
 
+  if (characterId === 'happy-robot') {
+    const cBody = f(fillMap, 'body');
+    const cLimbs = f(fillMap, 'limbs');
+    const cVisor = f(fillMap, 'visor');
+
+    return `
+      <!-- Antenna -->
+      <line x1="228" y1="62" x2="228" y2="90" stroke="${stroke}" stroke-width="5.5" stroke-linecap="round"/>
+      <circle data-zone="body" cx="228" cy="54" r="12" fill="${cBody}" stroke="${stroke}" stroke-width="5"/>
+      <!-- Robot Legs & Boots -->
+      <rect data-zone="limbs" x="174" y="346" width="38" height="62" rx="14" fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5"/>
+      <rect data-zone="limbs" x="244" y="346" width="38" height="62" rx="14" fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5"/>
+      <!-- Robot Arms & Claws -->
+      <path data-zone="limbs" d="M 156 244 L 96 254 C 86 256, 86 292, 102 294 L 158 286 Z"
+        fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <circle cx="94" cy="274" r="16" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
+      <path data-zone="limbs" d="M 300 244 L 360 254 C 370 256, 370 292, 354 294 L 298 286 Z"
+        fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <circle cx="362" cy="274" r="16" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
+      <!-- Robot Torso Armor -->
+      <rect data-zone="body" x="156" y="226" width="144" height="128" rx="30"
+        fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
+      <!-- Chest Gauge -->
+      <rect x="192" y="256" width="72" height="46" rx="12" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
+      <circle cx="212" cy="279" r="8" fill="${stroke}"/>
+      <line x1="228" y1="273" x2="250" y2="273" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="228" y1="285" x2="250" y2="285" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+      <!-- Neck -->
+      <rect data-zone="limbs" x="206" y="202" width="44" height="28" rx="8" fill="${cLimbs}" stroke="${stroke}" stroke-width="5"/>
+      <!-- Ear Bolts -->
+      <rect data-zone="limbs" x="138" y="138" width="20" height="36" rx="8" fill="${cLimbs}" stroke="${stroke}" stroke-width="5"/>
+      <rect data-zone="limbs" x="298" y="138" width="20" height="36" rx="8" fill="${cLimbs}" stroke="${stroke}" stroke-width="5"/>
+      <!-- Robot Head Dome -->
+      <rect data-zone="body" x="154" y="90" width="148" height="118" rx="38"
+        fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
+      <!-- Face Visor Screen -->
+      <rect data-zone="visor" x="174" y="132" width="108" height="58" rx="20"
+        fill="${cVisor}" stroke="${stroke}" stroke-width="5"/>
+      <!-- Cute Glowing Eyes inside Visor -->
+      <circle cx="204" cy="158" r="10" fill="#FFFFFF"/>
+      <circle cx="252" cy="158" r="10" fill="#FFFFFF"/>
+      <path d="M 212 176 Q 228 186 244 176" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+    `;
+  }
+
+  if (characterId === 'clever-fox') {
+    const cCoat = f(fillMap, 'coat');
+
+    return `
+      <!-- Fluffy Fox Tail on Right -->
+      <path data-zone="coat" d="M 278 334 C 336 334, 384 300, 382 254 C 380 220, 348 214, 326 238 C 304 264, 294 298, 274 316 Z"
+        fill="${cCoat}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M 352 224 C 368 228, 382 246, 378 272 C 360 272, 348 258, 340 246"
+        fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/>
+      <!-- Fox Legs -->
+      <path data-zone="coat" d="M 182 340 L 178 402 C 178 414, 212 414, 212 402 L 214 342 Z"
+        fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path data-zone="coat" d="M 244 342 L 246 402 C 246 414, 280 414, 280 402 L 274 340 Z"
+        fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Fox Body -->
+      <ellipse data-zone="coat" cx="222" cy="300" rx="68" ry="70"
+        fill="${cCoat}" stroke="${stroke}" stroke-width="6"/>
+      <!-- White Chest Fur -->
+      <path d="M 188 242 Q 222 256 256 242 C 254 290, 240 322, 222 332 C 204 322, 190 290, 188 242 Z"
+        fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/>
+      <!-- Fox Ears -->
+      <polygon data-zone="coat" points="164,132 146,62 206,102" fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon data-zone="coat" points="292,132 310,62 250,102" fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Fox Head -->
+      <path data-zone="coat" d="M 150 156 C 150 112, 186 94, 228 94 C 270 94, 306 112, 306 156 C 306 196, 264 226, 228 226 C 192 226, 150 196, 150 156 Z"
+        fill="${cCoat}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
+      <!-- White Fox Cheeks -->
+      <path d="M 152 162 Q 186 168 214 218 Q 168 206 152 162 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="4"/>
+      <path d="M 304 162 Q 270 168 242 218 Q 288 206 304 162 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="4"/>
+      <!-- Eyes, Nose & Smile -->
+      <circle cx="198" cy="152" r="10" fill="${stroke}"/>
+      <circle cx="258" cy="152" r="10" fill="${stroke}"/>
+      <circle cx="201" cy="148" r="3.5" fill="#FFFFFF"/>
+      <circle cx="261" cy="148" r="3.5" fill="#FFFFFF"/>
+      <ellipse cx="228" cy="184" rx="11" ry="8" fill="${stroke}"/>
+      <path d="M 214 198 Q 228 210 242 198" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
+    `;
+  }
+
   // Default: Power Dog (หมาจอมพลัง)
   const cBody = f(fillMap, 'body');
   const cEars = f(fillMap, 'ears');
