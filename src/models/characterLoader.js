@@ -19,8 +19,23 @@ async function checkGlbAvailable(url) {
   }
 }
 
+function addGlbShadowDisc(root, radius = 34) {
+  const geo = new THREE.CircleGeometry(radius, 32);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x1a1c2c,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+  });
+  const disc = new THREE.Mesh(geo, mat);
+  disc.position.y = 0.4;
+  root.add(disc);
+  return disc;
+}
+
 /**
- * Loads a custom Blender .glb model if present at character.glbUrl,
+ * Loads a custom Blender/Sketchfab .glb model if present at character.glbUrl,
  * or seamlessly falls back to the articulated procedural 3D character.
  */
 export async function loadCharacterModel(character, initialColors = null) {
@@ -35,6 +50,10 @@ export async function loadCharacterModel(character, initialColors = null) {
     const gltf = await gltfLoader.loadAsync(character.glbUrl);
     const root = new THREE.Group();
     root.name = character.id;
+    const shadow = addGlbShadowDisc(root, 34);
+
+    const animPivot = new THREE.Group();
+    root.add(animPivot);
 
     const model = gltf.scene;
     // Normalize scale to ~115mm tall resting at y = 0
@@ -51,28 +70,35 @@ export async function loadCharacterModel(character, initialColors = null) {
     model.position.x -= center.x;
     model.position.z -= center.z;
     model.position.y -= scaledBox.min.y;
-    root.add(model);
+    animPivot.add(model);
 
-    // Auto-bind color zones by material name or mesh name
+    // Bind color zones using exact matchMaterials first, falling back to substring match
     const zoneMats = {};
+    const zoneConfigs = {};
     for (const z of character.colorZones) {
-      zoneMats[z.part] = [];
+      zoneMats[z.part] = new Set();
+      zoneConfigs[z.part] = z;
     }
 
     model.traverse((obj) => {
       if (!obj.isMesh || !obj.material) return;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
       for (const m of mats) {
-        const key = `${m.name || ''} ${obj.name || ''}`.toLowerCase();
+        const mName = (m.name || '').toLowerCase();
+        const combined = `${mName} ${(obj.name || '').toLowerCase()}`;
         for (const z of character.colorZones) {
-          if (key.includes(z.part.toLowerCase())) {
-            zoneMats[z.part].push(m);
+          if (Array.isArray(z.matchMaterials) && z.matchMaterials.length > 0) {
+            const exact = z.matchMaterials.some((target) => mName === target.toLowerCase());
+            if (exact) zoneMats[z.part].add(m);
+          } else if (combined.includes(z.part.toLowerCase())) {
+            zoneMats[z.part].add(m);
           }
         }
       }
     });
 
-    const mixer = gltf.animations?.length ? new THREE.AnimationMixer(model) : null;
+    const hasEmbeddedAnims = Boolean(gltf.animations?.length);
+    const mixer = hasEmbeddedAnims ? new THREE.AnimationMixer(model) : null;
     const actions = {};
     if (mixer) {
       for (const clip of gltf.animations) {
@@ -83,6 +109,8 @@ export async function loadCharacterModel(character, initialColors = null) {
     }
 
     let currentAction = actions.idle || Object.values(actions)[0] || null;
+    const procState = { currentAnim: 'idle', animTime: 0 };
+
     let paperTex = null;
     const paperBadge = new THREE.Mesh(
       new THREE.PlaneGeometry(24, 24),
@@ -90,12 +118,17 @@ export async function loadCharacterModel(character, initialColors = null) {
     );
     paperBadge.position.set(0, 48, 26);
     paperBadge.visible = false;
-    root.add(paperBadge);
+    animPivot.add(paperBadge);
 
     function setPartColor(part, hex) {
-      const list = zoneMats[part] || [];
+      const list = zoneMats[part];
+      const cfg = zoneConfigs[part];
+      if (!list || !hex) return;
       for (const m of list) {
         if (m.color) m.color.set(hex);
+        if (cfg?.tintEmissive && m.emissive) {
+          m.emissive.set(hex);
+        }
       }
     }
 
@@ -123,22 +156,86 @@ export async function loadCharacterModel(character, initialColors = null) {
     }
 
     function playAnimation(animId) {
-      if (!mixer) return;
-      const target =
-        actions[(animId || '').toLowerCase()] ||
-        Object.entries(actions).find(([k]) => k.includes((animId || '').toLowerCase()))?.[1] ||
-        Object.values(actions)[0];
-      if (!target || target === currentAction) {
-        if (target) target.reset().play();
+      if (mixer) {
+        const target =
+          actions[(animId || '').toLowerCase()] ||
+          Object.entries(actions).find(([k]) => k.includes((animId || '').toLowerCase()))?.[1] ||
+          Object.values(actions)[0];
+        if (!target || target === currentAction) {
+          if (target) target.reset().play();
+          return;
+        }
+        target.reset().fadeIn(0.2).play();
+        if (currentAction) currentAction.fadeOut(0.2);
+        currentAction = target;
         return;
       }
-      target.reset().fadeIn(0.2).play();
-      if (currentAction) currentAction.fadeOut(0.2);
-      currentAction = target;
+      procState.currentAnim = animId || 'idle';
+      procState.animTime = 0;
     }
 
     function update(dt) {
-      if (mixer) mixer.update(dt);
+      if (mixer) {
+        mixer.update(dt);
+        return;
+      }
+
+      // Procedural whole-model animation for static .glb models
+      procState.animTime += dt;
+      const t = procState.animTime;
+      const anim = procState.currentAnim.toLowerCase();
+
+      let jumpY = 0;
+      let scaleY = 1;
+      let scaleXZ = 1;
+      let rotY = 0;
+      let tiltZ = 0;
+
+      if (anim === 'idle') {
+        jumpY = Math.sin(t * 2.6) * 1.4;
+        scaleY = 1 + Math.sin(t * 2.6) * 0.02;
+        scaleXZ = 1 - Math.sin(t * 2.6) * 0.012;
+        rotY = Math.sin(t * 1.2) * 0.08;
+      } else if (anim.includes('jump') || anim.includes('boost')) {
+        const p = Math.min(1, t / 1.35);
+        if (p < 0.16) {
+          const k = p / 0.16;
+          scaleY = 1 - 0.18 * Math.sin(k * Math.PI * 0.5);
+          scaleXZ = 1 + 0.14 * Math.sin(k * Math.PI * 0.5);
+        } else if (p < 0.74) {
+          const k = (p - 0.16) / 0.58;
+          jumpY = Math.sin(k * Math.PI) * 42;
+          rotY = Math.sin(k * Math.PI) * 0.35;
+          scaleY = 1 + 0.08 * Math.sin(k * Math.PI);
+        } else if (p < 1) {
+          const k = (p - 0.74) / 0.26;
+          scaleY = 1 - 0.14 * Math.sin(k * Math.PI);
+          scaleXZ = 1 + 0.12 * Math.sin(k * Math.PI);
+        } else {
+          procState.currentAnim = 'idle';
+        }
+      } else if (anim.includes('spin')) {
+        const p = Math.min(1, t / 1.2);
+        if (p < 1) {
+          jumpY = Math.sin(p * Math.PI) * 30;
+          rotY = p * Math.PI * 2;
+        } else {
+          procState.currentAnim = 'idle';
+        }
+      } else {
+        const p = Math.min(1, t / 1.25);
+        if (p < 1) {
+          jumpY = Math.abs(Math.sin(p * Math.PI * 3)) * 18;
+          tiltZ = Math.sin(p * Math.PI * 6) * 0.12;
+        } else {
+          procState.currentAnim = 'idle';
+        }
+      }
+
+      animPivot.position.y = jumpY;
+      animPivot.scale.set(scaleXZ, scaleY, scaleXZ);
+      animPivot.rotation.set(0, rotY, tiltZ);
+      shadow.scale.setScalar(Math.max(0.5, 1 - jumpY / 90));
     }
 
     function dispose() {

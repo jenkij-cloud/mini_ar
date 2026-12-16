@@ -120,6 +120,53 @@ export function getIllustrationInnerMarkup(characterId, fillMap = null) {
     `;
   }
 
+  if (characterId === 'ghost-rider-cat') {
+    const cHead = f(fillMap, 'head');
+    const cOutfit = f(fillMap, 'outfit');
+    const cFlame = f(fillMap, 'flame');
+
+    return `
+      <!-- Flaming Tail on Right -->
+      <path data-zone="flame" d="M 294 342 C 334 342, 378 320, 380 278 C 382 248, 358 228, 344 216 C 354 240, 342 252, 326 244 C 334 268, 326 298, 294 316 Z"
+        fill="${cFlame}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Flame Crown Above Head -->
+      <path data-zone="flame" d="M 164 128 C 148 92, 166 58, 190 78 C 194 42, 224 22, 232 58 C 246 28, 276 42, 270 78 C 294 60, 310 92, 292 128 Z"
+        fill="${cFlame}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Biker Boots & Legs -->
+      <path data-zone="outfit" d="M 176 348 L 170 402 C 170 416, 212 416, 212 402 L 212 348 Z"
+        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path data-zone="outfit" d="M 244 348 L 244 402 C 244 416, 286 416, 286 402 L 280 348 Z"
+        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Biker Sleeves & Gloves -->
+      <path data-zone="outfit" d="M 166 250 L 116 292 L 136 330 L 174 298 Z"
+        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <circle cx="122" cy="322" r="18" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
+      <path data-zone="outfit" d="M 290 250 L 340 292 L 320 330 L 282 298 Z"
+        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <circle cx="334" cy="322" r="18" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
+      <!-- Biker Jacket Torso -->
+      <rect data-zone="outfit" x="164" y="238" width="128" height="122" rx="34"
+        fill="${cOutfit}" stroke="${stroke}" stroke-width="6"/>
+      <!-- Jacket Lapels & Belt -->
+      <polygon points="196,240 228,274 260,240" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/>
+      <rect x="164" y="324" width="128" height="16" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
+      <rect x="214" y="320" width="28" height="24" rx="5" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
+      <!-- Cat Ears -->
+      <polygon data-zone="head" points="162,138 152,78 202,110" fill="${cHead}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <polygon data-zone="head" points="294,138 304,78 254,110" fill="${cHead}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <!-- Cat Head -->
+      <ellipse data-zone="head" cx="228" cy="164" rx="68" ry="58"
+        fill="${cHead}" stroke="${stroke}" stroke-width="6"/>
+      <!-- Cool Biker Shades -->
+      <path d="M 166 156 L 216 156 L 210 182 Q 186 190 166 174 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M 290 156 L 240 156 L 246 182 Q 270 190 290 174 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="216" y1="162" x2="240" y2="162" stroke="${stroke}" stroke-width="5"/>
+      <!-- Nose & Confident Smirk -->
+      <polygon points="222,188 234,188 228,196" fill="${stroke}"/>
+      <path d="M 212 204 Q 228 214 244 202" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
+    `;
+  }
+
   // Default: Power Dog (หมาจอมพลัง)
   const cBody = f(fillMap, 'body');
   const cEars = f(fillMap, 'ears');

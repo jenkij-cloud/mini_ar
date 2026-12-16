@@ -201,6 +201,61 @@ export const CHARACTERS = [
       },
     ],
   },
+  {
+    id: 'ghost-rider-cat',
+    targetIndex: 3,
+    nameTh: 'แมวซิ่งไฟลุก',
+    nameEn: 'Ghost Rider Cat',
+    speechTh: 'แมวซิ่งไฟลุก',
+    speechEn: 'Ghost Rider Cat',
+    badge: 'โมเดล 3D จริง',
+    category: 'adventure',
+    categoryLabelTh: 'ผจญภัยและอวกาศ',
+    ageRangeTh: 'ป.1 - ป.6',
+    durationTh: '20-30 นาที',
+    learningGoalTh: 'ออกแบบสีสันตัวละคร 3 มิติพร้อมเอฟเฟกต์เปลวไฟเรืองแสง',
+    tintBg: '#FEF0EC',
+    descriptionTh:
+      'เจ้าเหมียวซิ่งพลังไฟ! โมเดล 3D จริงพร้อมเปลวไฟเรืองแสง ระบายสีหัว ชุดแจ็กเก็ต และเปลวไฟแล้วส่องกล้องปลุกพลังได้เลย',
+    glbUrl: './models/ghost-rider-cat.glb',
+    accentColor: '#E26348',
+    animations: [
+      { id: 'flameJump', labelTh: 'กระโดดไฟลุก', emoji: '🔥', shoutTh: 'บรื้นน! แมวซิ่งไฟลุก!' },
+      { id: 'spin', labelTh: 'หมุนตัวดริฟต์', emoji: '🌀', shoutTh: 'ดริฟต์ 360 องศา!' },
+      { id: 'happy', labelTh: 'เด้งตัวโชว์เท่', emoji: '⚡', shoutTh: 'เท่สุดๆ ไปเลย!' },
+    ],
+    colorZones: [
+      {
+        part: 'head',
+        labelTh: 'หัวและหน้าแมว',
+        defaultHex: '#FFFFFF',
+        matchMaterials: ['material_2'],
+        samples: [{ u: 0.5, v: 0.34, r: 0.055 }],
+      },
+      {
+        part: 'outfit',
+        labelTh: 'ชุดแจ็กเก็ตและตัว',
+        defaultHex: '#FFFFFF',
+        matchMaterials: ['material'],
+        samples: [
+          { u: 0.5, v: 0.67, r: 0.065 },
+          { u: 0.32, v: 0.66, r: 0.035 },
+          { u: 0.68, v: 0.66, r: 0.035 },
+        ],
+      },
+      {
+        part: 'flame',
+        labelTh: 'เปลวไฟเรืองแสง',
+        defaultHex: '#FF7B29',
+        matchMaterials: ['light'],
+        tintEmissive: true,
+        samples: [
+          { u: 0.5, v: 0.14, r: 0.045 },
+          { u: 0.77, v: 0.58, r: 0.04 },
+        ],
+      },
+    ],
+  },
 ];
 
 export function getCharacterById(id) {

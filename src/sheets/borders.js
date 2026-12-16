@@ -31,6 +31,8 @@ function drawCornerBadge(cx, cy, shapeType, fill = INK) {
     inner = `<circle cx="0" cy="0" r="7.5" fill="#FFFFFF"/><ellipse cx="0" cy="0" rx="14" ry="4" fill="none" stroke="#FFFFFF" stroke-width="2.5" transform="rotate(-18)"/>`;
   } else if (shapeType === 'moon') {
     inner = `<path d="M 3 -11 A 11 11 0 1 0 10 7 A 8.5 8.5 0 1 1 3 -11 Z" fill="#FFFFFF"/>`;
+  } else if (shapeType === 'flame') {
+    inner = `<path d="M 1 -13 C 6 -7, 10 -2, 9 5 C 8 11, 4 14, 0 14 C -5 14, -9 10, -9 4 C -9 -1, -5 -4, -3 -8 C -1 -5, 1 -8, 1 -13 Z" fill="#FFFFFF"/>`;
   }
 
   return `
@@ -152,6 +154,28 @@ function drawRocket(cx, cy, s = 1, rotDeg = 25) {
   `;
 }
 
+function drawFlameIcon(cx, cy, s = 1, rotDeg = 0) {
+  return `
+    <g transform="translate(${cx},${cy}) rotate(${rotDeg}) scale(${s})">
+      <path d="M 2 -21 C 10 -11, 16 -3, 14 8 C 12 17, 6 21, 0 21 C -8 21, -14 15, -14 6 C -14 -2, -8 -7, -5 -13 C -2 -8, 1 -13, 2 -21 Z"
+        fill="#E26348" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M 0 0 C 5 4, 6 12, 0 15 C -6 12, -5 4, 0 0 Z" fill="#FEF7E6"/>
+    </g>
+  `;
+}
+
+function drawWheel(cx, cy, s = 1) {
+  return `
+    <g transform="translate(${cx},${cy}) scale(${s})">
+      <circle cx="0" cy="0" r="16" fill="${INK}"/>
+      <circle cx="0" cy="0" r="9.5" fill="#FFFFFF"/>
+      <circle cx="0" cy="0" r="4" fill="#E26348"/>
+      <line x1="-9" y1="0" x2="9" y2="0" stroke="${INK}" stroke-width="2.4"/>
+      <line x1="0" y1="-9" x2="0" y2="9" stroke="${INK}" stroke-width="2.4"/>
+    </g>
+  `;
+}
+
 function drawSharedFrameBase() {
   return `
     <rect x="6" y="6" width="668" height="668" rx="34" fill="#FFFFFF" stroke="${INK}" stroke-width="7"/>
@@ -242,6 +266,46 @@ export function getDecorativeBorderMarkup(characterId) {
     ].join('');
 
     return `<g class="deco-border" data-theme="astro-cat">${base}${items}</g>`;
+  }
+
+  if (characterId === 'ghost-rider-cat') {
+    const items = [
+      // 4 bold asymmetric corner stamps
+      drawCornerBadge(50, 50, 'flame', '#E26348'),
+      drawCornerBadge(630, 50, 'bolt', INK),
+      drawCornerBadge(630, 630, 'paw', INK),
+      drawCornerBadge(50, 630, 'star', '#E26348'),
+      // Top band
+      drawWheel(140, 50, 1.05),
+      drawFlameIcon(224, 50, 1.05, 8),
+      drawBolt(304, 50, 1.1, -12),
+      drawStar(382, 50, 15, '#E8A838', 0.25),
+      drawWheel(462, 50, 1.05),
+      drawFlameIcon(544, 50, 1.05, -10),
+      // Bottom band
+      drawBolt(140, 630, 1.1, 14),
+      drawWheel(224, 630, 1.05),
+      drawFlameIcon(304, 630, 1.05, -6),
+      drawPaw(384, 630, 1.05, 18),
+      drawStar(464, 630, 15, INK, 0.35),
+      drawWheel(544, 630, 1.05),
+      // Left band
+      drawFlameIcon(50, 142, 1.05, 12),
+      drawWheel(50, 224, 1.05),
+      drawBolt(50, 304, 1.1, -10),
+      drawPaw(50, 386, 1.05, 22),
+      drawFlameIcon(50, 468, 1.05, -14),
+      drawWheel(50, 548, 1.05),
+      // Right band
+      drawWheel(630, 142, 1.05),
+      drawFlameIcon(630, 224, 1.05, -10),
+      drawStar(630, 306, 15, '#E8A838', 0.15),
+      drawBolt(630, 388, 1.1, 16),
+      drawWheel(630, 468, 1.05),
+      drawFlameIcon(630, 548, 1.05, 8),
+    ].join('');
+
+    return `<g class="deco-border" data-theme="ghost-rider-cat">${base}${items}</g>`;
   }
 
   // Default: Power Dog (bold corner stamps + stars, bones, paws, shields, lightning bolts)

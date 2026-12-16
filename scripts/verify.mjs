@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { CHARACTERS, getCharacterByTargetIndex } from '../src/data/characters.js';
 import { computeHomography, applyHomography } from '../src/ar/homography.js';
 import { extractZoneColorsFromFlatCanvas } from '../src/ar/colorCapture.js';
@@ -24,7 +25,9 @@ for (const char of CHARACTERS) {
     }
   }
 }
-console.log('   OK: 3 characters, unique targetIndex 0..2, speech + sample coordinates valid.');
+console.log('   OK: 4 characters, unique targetIndex 0..3, speech + sample coordinates valid.');
+assert(fs.existsSync('public/models/ghost-rider-cat.glb'), 'Missing public/models/ghost-rider-cat.glb');
+console.log('   OK: public/models/ghost-rider-cat.glb exists.');
 
 // 2. Validate QR-free illustrated worksheets, header QR code, & tracking targets
 console.log('2) Validating illustrated tracking targets, header QR, and A4 sheets...');

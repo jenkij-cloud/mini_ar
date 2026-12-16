@@ -255,10 +255,12 @@ export function mountModelTesterView(container) {
       // Inspect materials & meshes
       const matSet = new Set();
       const zoneMatches = {};
+      const zoneConfigs = {};
       zoneMaterials = {};
       for (const z of targetCharacter.colorZones) {
-        zoneMatches[z.part] = [];
-        zoneMaterials[z.part] = [];
+        zoneMatches[z.part] = new Set();
+        zoneMaterials[z.part] = new Set();
+        zoneConfigs[z.part] = z;
       }
 
       rawScene.traverse((obj) => {
@@ -267,11 +269,17 @@ export function mountModelTesterView(container) {
         for (const m of mats) {
           const matLabel = m.name || `(mesh:${obj.name || 'unnamed'})`;
           matSet.add(matLabel);
-          const key = `${m.name || ''} ${obj.name || ''}`.toLowerCase();
+          const mName = (m.name || '').toLowerCase();
+          const key = `${mName} ${(obj.name || '').toLowerCase()}`;
           for (const z of targetCharacter.colorZones) {
-            if (key.includes(z.part.toLowerCase())) {
-              zoneMatches[z.part].push(matLabel);
-              zoneMaterials[z.part].push(m);
+            if (Array.isArray(z.matchMaterials) && z.matchMaterials.length > 0) {
+              if (z.matchMaterials.some((t) => mName === t.toLowerCase())) {
+                zoneMatches[z.part].add(matLabel);
+                zoneMaterials[z.part].add(m);
+              }
+            } else if (key.includes(z.part.toLowerCase())) {
+              zoneMatches[z.part].add(matLabel);
+              zoneMaterials[z.part].add(m);
             }
           }
         }
@@ -293,7 +301,7 @@ export function mountModelTesterView(container) {
           width: rawSize.x,
           depth: rawSize.z,
         },
-        zoneMatches,
+        zoneMatches: Object.fromEntries(Object.entries(zoneMatches).map(([k, v]) => [k, [...v]])),
         allMaterials: [...matSet],
         clips: loadedClips.map((c) => c.name || 'unnamed'),
       };
@@ -390,8 +398,10 @@ export function mountModelTesterView(container) {
         if (proceduralFallback) {
           proceduralFallback.setPartColor(part, hex);
         } else {
+          const cfg = targetCharacter.colorZones.find((z) => z.part === part);
           for (const m of zoneMaterials[part] || []) {
             if (m.color) m.color.set(hex);
+            if (cfg?.tintEmissive && m.emissive) m.emissive.set(hex);
           }
         }
       });
