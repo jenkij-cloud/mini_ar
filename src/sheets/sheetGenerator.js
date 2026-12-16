@@ -82,11 +82,11 @@ export function buildColoringSheetSvg(
     const qrData = generateQrInnerSvg(getPublicArUrl(character.id));
     qrHeaderMarkup = `
       <g class="header-qr">
-        <rect x="646" y="45" width="96" height="104" rx="12" fill="#FFFFFF" stroke="#D4CAB9" stroke-width="1.5"/>
-        <svg x="657" y="50" width="74" height="74" viewBox="0 0 ${qrData.viewBoxSize} ${qrData.viewBoxSize}">
+        <rect x="654" y="46" width="92" height="102" rx="12" fill="#FFFFFF" stroke="#D4CAB9" stroke-width="1.5"/>
+        <svg x="664" y="51" width="72" height="72" viewBox="0 0 ${qrData.viewBoxSize} ${qrData.viewBoxSize}">
           ${qrData.rectsMarkup}
         </svg>
-        <text x="694" y="140" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="9.5" font-weight="600" fill="#262320">
+        <text x="700" y="139" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="9.5" font-weight="600" fill="#262320">
           สแกนเปิดเว็บ AR
         </text>
       </g>
@@ -103,23 +103,23 @@ export function buildColoringSheetSvg(
 
     <!-- Classroom Worksheet Header Banner -->
     <rect x="44" y="38" width="${SVG_W - 88}" height="118" rx="18" fill="#FAF7F2" stroke="#E6DFD3" stroke-width="2.2"/>
-    <text x="66" y="75" font-family="Mali, Anuphan, sans-serif" font-size="25" font-weight="700" fill="#E26348">
+    <text x="64" y="72" font-family="Mali, Anuphan, sans-serif" font-size="22" font-weight="700" fill="#E26348">
       ColorAlive AR
     </text>
-    <text x="246" y="75" font-family="Anuphan, sans-serif" font-size="19.5" font-weight="700" fill="#262320">
-      ใบงานระบายสี 3 มิติ • ${character.nameTh} (${character.nameEn})
+    <text x="230" y="72" font-family="Anuphan, sans-serif" font-size="17" font-weight="700" fill="#262320">
+      • ${character.nameTh} (${character.nameEn})
     </text>
-    <text x="66" y="103" font-family="Anuphan, sans-serif" font-size="13.2" fill="#6A645B">
-      1. ระบายสีภาพตรงกลาง   2. ส่องกล้องผ่านเว็บ   3. กดดูดสีและแตะเล่นท่า
+    <text x="64" y="100" font-family="Anuphan, sans-serif" font-size="12.5" fill="#6A645B">
+      ใบงานระบายสี 3 มิติ — 1. ระบายสีตรงกลาง  2. ส่องกล้องเว็บ  3. กดดูดสีและแตะเล่นท่า
     </text>
-    <rect x="66" y="117" width="222" height="27" rx="13.5" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.2"/>
-    <text x="177" y="135" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="12" font-weight="600" fill="#2C6E57">
+    <rect x="64" y="116" width="218" height="26" rx="13" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.2"/>
+    <text x="173" y="133" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="11.8" font-weight="600" fill="#2C6E57">
       เว้นกรอบลวดลายรอบนอกไว้สแกนนะ
     </text>
     ${
       includeQrCode
-        ? `<text x="302" y="135" font-family="Anuphan, sans-serif" font-size="11.5" fill="#6A645B">
-            สแกน QR มุมขวาเพื่อเปิดกล้อง AR บนมือถือ
+        ? `<text x="294" y="133" font-family="Anuphan, sans-serif" font-size="11.5" fill="#6A645B">
+            สแกน QR มุมขวาเพื่อเปิดกล้อง AR
           </text>`
         : ''
     }
