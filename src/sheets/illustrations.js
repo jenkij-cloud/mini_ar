@@ -12,54 +12,88 @@ export function getIllustrationInnerMarkup(characterId, fillMap = null) {
   const stroke = '#1E1E24';
 
   if (characterId === 'mini-dino') {
+    const cHead = f(fillMap, 'head');
     const cBody = f(fillMap, 'body');
     const cBelly = f(fillMap, 'belly');
+    const cTail = f(fillMap, 'tail');
     const cSpikes = f(fillMap, 'spikes');
-    const cAcc = f(fillMap, 'accessories');
+    const cCrown = f(fillMap, 'crown');
+    const cScarf = f(fillMap, 'scarf');
 
     return `
-      <!-- Tail -->
-      <path data-zone="body" d="M 152 335 C 95 340, 72 308, 68 278 C 98 292, 126 294, 162 280 Z"
+      <!-- Cute Chunky Dorsal Spikes along Head, Neck, Back, and Tail -->
+      <path data-zone="spikes" d="M 168 106 C 140 94, 134 128, 160 138 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path data-zone="spikes" d="M 166 172 C 130 168, 128 202, 160 208 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path data-zone="spikes" d="M 158 222 C 114 220, 114 260, 154 262 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path data-zone="spikes" d="M 152 268 C 106 266, 108 308, 150 308 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path data-zone="spikes" d="M 118 308 C 96 280, 74 294, 84 322 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path data-zone="spikes" d="M 80 306 C 64 276, 46 288, 56 312 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+
+      <!-- Fluttering Scarf Tails behind Neck -->
+      <path data-zone="scarf" d="M 176 202 C 150 188, 130 194, 136 212 C 150 214, 162 212, 174 214 Z"
+        fill="${cScarf}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+      <path data-zone="scarf" d="M 172 214 C 144 216, 130 228, 142 238 C 156 234, 166 226, 174 224 Z"
+        fill="${cScarf}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+
+      <!-- Muscular Dino Tail (distinct coloring zone separated cleanly from hip!) -->
+      <path data-zone="tail" d="M 164 310 C 122 316, 78 306, 44 282 C 34 276, 32 290, 42 308 C 68 352, 118 366, 164 358 Z"
+        fill="${cTail}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
+
+      <!-- Back Leg & 3 Cute Claws -->
+      <path data-zone="body" d="M 164 342 C 158 378, 160 402, 166 410 C 180 416, 210 416, 216 406 C 218 396, 206 392, 204 378 L 210 350 Z"
         fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Back & Head Spikes -->
-      <polygon data-zone="spikes" points="184,82 152,78 168,112" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <polygon data-zone="spikes" points="164,126 128,132 150,162" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <polygon data-zone="spikes" points="154,178 114,188 144,218" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <polygon data-zone="spikes" points="148,220 106,236 142,262" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <!-- Back Leg -->
-      <path data-zone="body" d="M 178 355 L 170 404 C 170 416, 206 416, 210 404 L 210 358 Z"
+      <path d="M 206 404 L 222 408 L 208 413 Z M 192 408 L 206 414 L 190 416 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+
+      <!-- Front Leg & 3 Cute Claws -->
+      <path data-zone="body" d="M 244 346 C 244 378, 246 402, 250 410 C 266 416, 298 416, 304 404 C 304 394, 290 390, 286 376 L 288 344 Z"
         fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Front Leg -->
-      <path data-zone="body" d="M 248 355 L 252 404 C 252 416, 292 416, 294 404 L 288 354 Z"
-        fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Chubby Body -->
-      <ellipse data-zone="body" cx="228" cy="300" rx="84" ry="80"
-        fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
-      <!-- Big Oval Belly -->
-      <ellipse data-zone="belly" cx="268" cy="304" rx="46" ry="58"
-        fill="${cBelly}" stroke="${stroke}" stroke-width="5"/>
-      <!-- Belly Stripes (decor) -->
-      <path d="M 238 282 Q 268 290 298 282 M 234 314 Q 268 322 302 314"
-        fill="none" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
-      <!-- Head -->
-      <path data-zone="body" d="M 166 148 C 160 98, 206 76, 258 84 C 318 92, 344 134, 330 168 C 318 194, 272 204, 224 202 C 186 200, 170 176, 166 148 Z"
+      <path d="M 294 402 L 312 406 L 296 412 Z M 278 408 L 294 414 L 276 416 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+
+      <!-- Chubby Dino Body & Neck -->
+      <path data-zone="body" d="M 176 206 C 154 240, 146 312, 166 354 C 186 378, 272 378, 296 346 C 314 316, 314 252, 282 212 Z"
         fill="${cBody}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
-      <!-- Bandana -->
-      <path data-zone="accessories" d="M 180 198 Q 228 216 284 198 L 274 234 Q 228 248 186 232 Z"
-        fill="${cAcc}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <!-- Cute Crown -->
-      <polygon data-zone="accessories" points="190,84 194,48 214,68 228,42 242,68 258,50 256,86"
-        fill="${cAcc}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <!-- Cute T-Rex Arm -->
-      <path data-zone="body" d="M 284 250 C 316 244, 326 266, 304 274 C 292 278, 282 272, 280 264"
+
+      <!-- Big Easy-to-Color Ribbed Oval Belly -->
+      <ellipse data-zone="belly" cx="266" cy="300" rx="46" ry="56"
+        fill="${cBelly}" stroke="${stroke}" stroke-width="5.5"/>
+      <path d="M 232 272 Q 266 280 300 272 M 224 300 Q 266 308 308 300 M 232 328 Q 266 336 300 328"
+        fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+      <!-- Cute Tiny T-Rex Arm & Claws -->
+      <path data-zone="body" d="M 288 248 C 318 244, 332 258, 326 270 C 318 280, 294 274, 284 266"
         fill="${cBody}" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- Eyes, Smile, Nostrils -->
-      <circle cx="246" cy="128" r="14" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
-      <circle cx="250" cy="127" r="7.5" fill="${stroke}"/>
-      <circle cx="253" cy="123" r="3" fill="#FFFFFF"/>
-      <circle cx="308" cy="128" r="3.5" fill="${stroke}"/>
-      <path d="M 250 168 Q 282 184 316 164" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="212" cy="156" r="10" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="4 4"/>
+      <path d="M 326 260 L 338 262 L 326 267 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- Cozy Explorer Scarf Collar & Triangle Bib -->
+      <path data-zone="scarf" d="M 170 202 Q 228 214 288 200 L 292 224 Q 230 238 170 222 Z"
+        fill="${cScarf}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <path data-zone="scarf" d="M 218 226 L 284 222 L 260 258 Q 254 264 248 258 Z"
+        fill="${cScarf}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
+
+      <!-- Cute Tilted 3-Peak Royal Crown -->
+      <polygon data-zone="crown" points="184,92 178,48 204,68 220,38 236,68 258,48 254,90"
+        fill="${cCrown}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
+      <circle data-zone="crown" cx="178" cy="46" r="6" fill="${cCrown}" stroke="${stroke}" stroke-width="4"/>
+      <circle data-zone="crown" cx="220" cy="36" r="7" fill="${cCrown}" stroke="${stroke}" stroke-width="4"/>
+      <circle data-zone="crown" cx="258" cy="46" r="6" fill="${cCrown}" stroke="${stroke}" stroke-width="4"/>
+      <circle cx="220" cy="78" r="5" fill="#FFFFFF" stroke="${stroke}" stroke-width="3.5"/>
+
+      <!-- Baby T-Rex Head & Rounded Jaw -->
+      <path data-zone="head" d="M 160 144 C 154 96, 200 76, 252 84 C 316 92, 360 120, 354 148 C 350 164, 326 172, 294 172 L 336 174 C 338 188, 304 202, 254 204 C 194 206, 164 178, 160 144 Z"
+        fill="${cHead}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
+
+      <!-- Big Sparkling Kawaii Dino Eye, Eyebrow, Cheek, Nostril & Teeth -->
+      <circle cx="258" cy="128" r="17" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
+      <circle cx="262" cy="127" r="10" fill="${stroke}"/>
+      <circle cx="265" cy="122" r="4" fill="#FFFFFF"/>
+      <circle cx="258" cy="132" r="2" fill="#FFFFFF"/>
+      <path d="M 244 106 Q 258 100 272 106" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="336" cy="124" r="3.5" fill="${stroke}"/>
+      <path d="M 264 170 Q 302 178 334 168" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- Tiny cute dino teeth -->
+      <polygon points="292,171 298,181 304,172" fill="#FFFFFF" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="314,170 320,180 326,169" fill="#FFFFFF" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="228" cy="164" rx="11" ry="7" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="4 4"/>
     `;
   }
 

@@ -43,28 +43,45 @@ export function buildColoringSheetSvg(
   const targetY = BOARD_CY - TARGET_SIZE_PX / 2; // 280
   const inset = (TARGET_SIZE_PX - DRAW_SIZE_PX) / 2; // 112
 
-  // Bottom color legend chips
+  // Bottom color legend chips (supports 1-4 on 1 row, or 5-8 cleanly centered on 2 rows)
   const legendCount = character.colorZones.length;
-  const chipW = 162;
-  const gap = 14;
-  const totalLegendW = legendCount * chipW + (legendCount - 1) * gap;
-  const startX = (SVG_W - totalLegendW) / 2;
+  const maxPerRow = legendCount > 4 ? 4 : Math.max(1, legendCount);
+  const chipW = legendCount > 4 ? 166 : 168;
+  const chipH = legendCount > 4 ? 35 : 44;
+  const gap = legendCount > 4 ? 12 : 14;
+  const rowGap = 8;
+  const baseLegendY = legendCount > 4 ? 988 : 996;
+  const accent = character.accentColor || '#E26348';
+  const headerBg = character.tintBg || '#FAF7F2';
   let legendMarkup = '';
 
-  character.colorZones.forEach((zone, idx) => {
-    const x = startX + idx * (chipW + gap);
-    const y = 994;
-    const fillHex = fillColorsMap && fillColorsMap[zone.part] ? fillColorsMap[zone.part] : '#FFFFFF';
-    legendMarkup += `
-      <g>
-        <rect x="${x}" y="${y}" width="${chipW}" height="46" rx="12" fill="#FAF7F2" stroke="#CBD5E1" stroke-width="1.8"/>
-        <circle cx="${x + 23}" cy="${y + 23}" r="11" fill="${fillHex}" stroke="#262320" stroke-width="2"/>
-        <text x="${x + 42}" y="${y + 28}" font-family="Anuphan, sans-serif" font-size="12.5" font-weight="600" fill="#262320">
-          ${zone.labelTh}
-        </text>
-      </g>
-    `;
-  });
+  for (let rowStart = 0, rowIdx = 0; rowStart < legendCount; rowStart += maxPerRow, rowIdx++) {
+    const rowItems = character.colorZones.slice(rowStart, rowStart + maxPerRow);
+    const totalRowW = rowItems.length * chipW + (rowItems.length - 1) * gap;
+    const startX = (SVG_W - totalRowW) / 2;
+    const y = baseLegendY + rowIdx * (chipH + rowGap);
+
+    rowItems.forEach((zone, colIdx) => {
+      const idx = rowStart + colIdx;
+      const x = startX + colIdx * (chipW + gap);
+      const fillHex = fillColorsMap && fillColorsMap[zone.part] ? fillColorsMap[zone.part] : '#FFFFFF';
+      const isFilled = Boolean(fillColorsMap && fillColorsMap[zone.part]);
+      const cy = y + chipH / 2;
+      const circleR = legendCount > 4 ? 10 : 11.5;
+      legendMarkup += `
+        <g>
+          <rect x="${x}" y="${y}" width="${chipW}" height="${chipH}" rx="11" fill="#FAF7F2" stroke="#D4CAB9" stroke-width="1.6"/>
+          <circle cx="${x + 20}" cy="${cy}" r="${circleR}" fill="${fillHex}" stroke="${isFilled ? '#262320' : accent}" stroke-width="2"/>
+          <text x="${x + 20}" y="${cy + 3.8}" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="10.5" font-weight="700" fill="${isFilled ? '#FFFFFF' : '#262320'}">
+            ${isFilled ? '' : idx + 1}
+          </text>
+          <text x="${x + 38}" y="${cy + 4.2}" font-family="Anuphan, sans-serif" font-size="${legendCount > 4 ? '12' : '12.5'}" font-weight="600" fill="#262320">
+            ${zone.labelTh}
+          </text>
+        </g>
+      `;
+    });
+  }
 
   const studentStripMarkup = includeStudentHeader
     ? `
@@ -82,7 +99,7 @@ export function buildColoringSheetSvg(
     const qrData = generateQrInnerSvg(getPublicArUrl(character.id));
     qrHeaderMarkup = `
       <g class="header-qr">
-        <rect x="654" y="46" width="92" height="102" rx="12" fill="#FFFFFF" stroke="#D4CAB9" stroke-width="1.5"/>
+        <rect x="654" y="46" width="92" height="102" rx="12" fill="#FFFFFF" stroke="#D4CAB9" stroke-width="1.6"/>
         <svg x="664" y="51" width="72" height="72" viewBox="0 0 ${qrData.viewBoxSize} ${qrData.viewBoxSize}">
           ${qrData.rectsMarkup}
         </svg>
@@ -95,6 +112,8 @@ export function buildColoringSheetSvg(
 
   const borderMarkup = getDecorativeBorderMarkup(character.id);
   const innerArt = getIllustrationInnerMarkup(character.id, fillColorsMap);
+  const legendTitleY = legendCount > 4 ? 975 : 982;
+  const footerTipY = legendCount > 4 ? 1094 : 1078;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SVG_W} ${SVG_H}" width="100%" height="100%" style="background:#FFFFFF">
     <!-- Outer Page Frame -->
@@ -102,23 +121,24 @@ export function buildColoringSheetSvg(
     <rect x="20" y="20" width="${SVG_W - 40}" height="${SVG_H - 40}" rx="22" fill="none" stroke="#E6DFD3" stroke-width="2.5"/>
 
     <!-- Classroom Worksheet Header Banner -->
-    <rect x="44" y="38" width="${SVG_W - 88}" height="118" rx="18" fill="#FAF7F2" stroke="#E6DFD3" stroke-width="2.2"/>
-    <text x="64" y="72" font-family="Mali, Anuphan, sans-serif" font-size="22" font-weight="700" fill="#E26348">
+    <rect x="44" y="38" width="${SVG_W - 88}" height="118" rx="18" fill="${headerBg}" stroke="#E6DFD3" stroke-width="2.2"/>
+    <rect x="44" y="38" width="10" height="118" rx="5" fill="${accent}"/>
+    <text x="70" y="72" font-family="Mali, Anuphan, sans-serif" font-size="22" font-weight="700" fill="${accent}">
       ColorAlive AR
     </text>
-    <text x="230" y="72" font-family="Anuphan, sans-serif" font-size="17" font-weight="700" fill="#262320">
+    <text x="234" y="72" font-family="Anuphan, sans-serif" font-size="17" font-weight="700" fill="#262320">
       • ${character.nameTh} (${character.nameEn})
     </text>
-    <text x="64" y="100" font-family="Anuphan, sans-serif" font-size="12.5" fill="#6A645B">
-      ใบงานระบายสี 3 มิติ — 1. ระบายสีตรงกลาง  2. ส่องกล้องเว็บ  3. กดดูดสีและแตะเล่นท่า
+    <text x="70" y="99" font-family="Anuphan, sans-serif" font-size="12.5" fill="#4E4840">
+      1. ระบายสีตรงกลางให้เต็มช่อง   2. ส่องกล้องบนเว็บ   3. กดดูดสีและแตะปลุก 3 มิติ!
     </text>
-    <rect x="64" y="116" width="218" height="26" rx="13" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.2"/>
-    <text x="173" y="133" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="11.8" font-weight="600" fill="#2C6E57">
+    <rect x="70" y="114" width="222" height="27" rx="13.5" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.3"/>
+    <text x="181" y="132" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="11.8" font-weight="600" fill="#2C6E57">
       เว้นกรอบลวดลายรอบนอกไว้สแกนนะ
     </text>
     ${
       includeQrCode
-        ? `<text x="294" y="133" font-family="Anuphan, sans-serif" font-size="11.5" fill="#6A645B">
+        ? `<text x="304" y="132" font-family="Anuphan, sans-serif" font-size="11.5" fill="#6A645B">
             สแกน QR มุมขวาเพื่อเปิดกล้อง AR
           </text>`
         : ''
@@ -132,7 +152,7 @@ export function buildColoringSheetSvg(
     <svg x="${targetX}" y="${targetY}" width="${TARGET_SIZE_PX}" height="${TARGET_SIZE_PX}" viewBox="0 0 ${TARGET_SIZE_PX} ${TARGET_SIZE_PX}">
       ${borderMarkup}
       <rect x="${inset - 4}" y="${inset - 4}" width="${DRAW_SIZE_PX + 8}" height="${DRAW_SIZE_PX + 8}"
-        rx="16" fill="#FFFFFF" stroke="#262320" stroke-width="3.5"/>
+        rx="18" fill="#FFFFFF" stroke="#262320" stroke-width="3.8"/>
       <svg x="${inset}" y="${inset}" width="${DRAW_SIZE_PX}" height="${DRAW_SIZE_PX}" viewBox="0 0 456 456">
         <rect x="0" y="0" width="456" height="456" fill="#FFFFFF"/>
         ${innerArt}
@@ -140,12 +160,12 @@ export function buildColoringSheetSvg(
     </svg>
 
     <!-- Bottom Legend & Tips -->
-    <text x="${SVG_W / 2}" y="980" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="14" font-weight="600" fill="#262320">
-      ส่วนที่เปลี่ยนสีเป็น 3 มิติ (${character.nameTh})
+    <text x="${SVG_W / 2}" y="${legendTitleY}" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="14" font-weight="700" fill="#262320">
+      ส่วนที่ระบายสีแล้วเปลี่ยนสีเป็น 3 มิติได้ (${character.nameTh} • ${legendCount} ส่วน)
     </text>
     ${legendMarkup}
 
-    <text x="${SVG_W / 2}" y="1078" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="12.5" fill="#6A645B">
+    <text x="${SVG_W / 2}" y="${footerTipY}" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="12" fill="#6A645B">
       วางใบงานบนโต๊ะที่มีแสงสว่างสม่ำเสมอ แล้วส่องกล้องให้เห็นกรอบลวดลายรอบรูปครบทั้ง 4 ด้าน
     </text>
   </svg>`;

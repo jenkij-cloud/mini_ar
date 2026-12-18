@@ -25,7 +25,7 @@
 > **เคล็ดลับ:** สี Material ใน Blender ควรตั้ง Base Color เป็นสีขาวหรือสีสว่าง (ไม่ใช้ Texture ที่มืดเกินไป) เพื่อให้การคูณสีหรือเปลี่ยนสี `material.color` จากกระดาษออกมาสดใสตรงตามสีที่เด็กระบาย
 
 ### ไดโนน้อย (`public/models/mini-dino.glb`)
-- Material / Mesh: `body`, `belly`, `spikes`, `accessories`
+- Material / Mesh: `head`, `body`, `belly`, `tail`, `spikes`, `crown`, `scarf`
 
 ### แมวอวกาศ (`public/models/astro-cat.glb`)
 - Material / Mesh: `body`, `ears`, `suit`, `jetpack`
