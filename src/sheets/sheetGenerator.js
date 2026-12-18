@@ -43,12 +43,12 @@ export function buildColoringSheetSvg(
   const targetY = BOARD_CY - TARGET_SIZE_PX / 2; // 280
   const inset = (TARGET_SIZE_PX - DRAW_SIZE_PX) / 2; // 112
 
-  // Bottom color legend chips (supports 1-4 on 1 row, or 5-8 cleanly centered on 2 rows)
+  // Bottom color legend chips (1 row for 1-4, 4+N for 5-8, 5+N for 9-10)
   const legendCount = character.colorZones.length;
-  const maxPerRow = legendCount > 4 ? 4 : Math.max(1, legendCount);
-  const chipW = legendCount > 4 ? 166 : 168;
+  const maxPerRow = legendCount >= 9 ? 5 : legendCount > 4 ? 4 : Math.max(1, legendCount);
+  const chipW = legendCount >= 9 ? 138 : legendCount > 4 ? 166 : 168;
   const chipH = legendCount > 4 ? 35 : 44;
-  const gap = legendCount > 4 ? 12 : 14;
+  const gap = legendCount >= 9 ? 10 : legendCount > 4 ? 12 : 14;
   const rowGap = 8;
   const baseLegendY = legendCount > 4 ? 988 : 996;
   const accent = character.accentColor || '#E26348';
@@ -67,15 +67,18 @@ export function buildColoringSheetSvg(
       const fillHex = fillColorsMap && fillColorsMap[zone.part] ? fillColorsMap[zone.part] : '#FFFFFF';
       const isFilled = Boolean(fillColorsMap && fillColorsMap[zone.part]);
       const cy = y + chipH / 2;
-      const circleR = legendCount > 4 ? 10 : 11.5;
+      const circleR = legendCount >= 9 ? 9.5 : legendCount > 4 ? 10 : 11.5;
+      const circleCx = legendCount >= 9 ? x + 17 : x + 20;
+      const textX = legendCount >= 9 ? x + 33 : x + 38;
+      const fontSz = legendCount >= 9 ? '11.2' : legendCount > 4 ? '12' : '12.5';
       legendMarkup += `
         <g>
           <rect x="${x}" y="${y}" width="${chipW}" height="${chipH}" rx="11" fill="#FAF7F2" stroke="#D4CAB9" stroke-width="1.6"/>
-          <circle cx="${x + 20}" cy="${cy}" r="${circleR}" fill="${fillHex}" stroke="${isFilled ? '#262320' : accent}" stroke-width="2"/>
-          <text x="${x + 20}" y="${cy + 3.8}" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="10.5" font-weight="700" fill="${isFilled ? '#FFFFFF' : '#262320'}">
+          <circle cx="${circleCx}" cy="${cy}" r="${circleR}" fill="${fillHex}" stroke="${isFilled ? '#262320' : accent}" stroke-width="2"/>
+          <text x="${circleCx}" y="${cy + 3.6}" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="10" font-weight="700" fill="${isFilled ? '#FFFFFF' : '#262320'}">
             ${isFilled ? '' : idx + 1}
           </text>
-          <text x="${x + 38}" y="${cy + 4.2}" font-family="Anuphan, sans-serif" font-size="${legendCount > 4 ? '12' : '12.5'}" font-weight="600" fill="#262320">
+          <text x="${textX}" y="${cy + 4}" font-family="Anuphan, sans-serif" font-size="${fontSz}" font-weight="600" fill="#262320">
             ${zone.labelTh}
           </text>
         </g>

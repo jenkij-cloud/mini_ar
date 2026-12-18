@@ -32,7 +32,7 @@ export const CHARACTERS = [
     learningGoalTh: 'ฝึกกล้ามเนื้อมัดเล็กและจินตนาการการจับคู่สี',
     tintBg: '#FDF1ED',
     descriptionTh:
-      'ซูเปอร์ฮีโร่สี่ขาจอมพลัง! ระบายสีตัว หู ปลอกคอ-ผ้าคลุม และแขนเบ่งกล้าม แล้วส่องกล้องเพื่อแตะปลุกพลังกระโดด!',
+      'ซูเปอร์ฮีโร่สี่ขาจอมพลัง! ระบายสีละเอียดครบ 9 ส่วน (หัว หู ช่วงปาก ตัว ดาว ปลอกคอ ผ้าคลุม แขน ถุงมือ) แล้วส่องกล้องปลุกพลังกระโดด!',
     glbUrl: './models/power-dog.glb',
     accentColor: '#E26348',
     animations: [
@@ -42,14 +42,11 @@ export const CHARACTERS = [
     ],
     colorZones: [
       {
-        part: 'body',
-        labelTh: 'ลำตัวและใบหน้า',
+        part: 'head',
+        labelTh: 'หัวและหน้า',
         defaultHex: '#F4A261',
-        matchMaterials: ['body'],
-        samples: [
-          { u: 0.443, v: 0.689, r: 0.033 },
-          { u: 0.572, v: 0.792, r: 0.03 },
-        ],
+        matchMaterials: ['head'],
+        samples: [{ u: 0.485, v: 0.241, r: 0.019 }],
       },
       {
         part: 'ears',
@@ -62,20 +59,67 @@ export const CHARACTERS = [
         ],
       },
       {
+        part: 'snout',
+        labelTh: 'ช่วงปาก',
+        defaultHex: '#FFF3DC',
+        matchMaterials: ['snout'],
+        samples: [
+          { u: 0.445, v: 0.393, r: 0.016 },
+          { u: 0.568, v: 0.395, r: 0.012 },
+        ],
+      },
+      {
+        part: 'body',
+        labelTh: 'ลำตัวและขา',
+        defaultHex: '#E76F51',
+        matchMaterials: ['body'],
+        samples: [
+          { u: 0.476, v: 0.7, r: 0.027 },
+          { u: 0.57, v: 0.796, r: 0.028 },
+        ],
+      },
+      {
+        part: 'star',
+        labelTh: 'ดาวและเหรียญ',
+        defaultHex: '#FFD166',
+        matchMaterials: ['star'],
+        samples: [{ u: 0.498, v: 0.605, r: 0.013 }],
+      },
+      {
         part: 'collar',
-        labelTh: 'ปลอกคอและผ้าคลุม',
+        labelTh: 'ปลอกคอ',
         defaultHex: '#E63946',
         matchMaterials: ['collar'],
         samples: [
           { u: 0.419, v: 0.491, r: 0.012 },
+          { u: 0.577, v: 0.491, r: 0.012 },
+        ],
+      },
+      {
+        part: 'cape',
+        labelTh: 'ผ้าคลุมฮีโร่',
+        defaultHex: '#B51724',
+        matchMaterials: ['cape'],
+        samples: [
           { u: 0.355, v: 0.68, r: 0.012 },
+          { u: 0.64, v: 0.68, r: 0.012 },
         ],
       },
       {
         part: 'arms',
-        labelTh: 'แขนกล้ามและหมัด',
+        labelTh: 'แขนช่วงบน',
         defaultHex: '#457B9D',
         matchMaterials: ['arms'],
+        samples: [
+          { u: 0.346, v: 0.531, r: 0.016 },
+          { u: 0.651, v: 0.533, r: 0.016 },
+        ],
+      },
+      {
+        part: 'gloves',
+        labelTh: 'ถุงมือและหมัด',
+        defaultHex: '#2B5B84',
+        matchMaterials: ['gloves'],
         samples: [
           { u: 0.23, v: 0.513, r: 0.021 },
           { u: 0.763, v: 0.513, r: 0.021 },
