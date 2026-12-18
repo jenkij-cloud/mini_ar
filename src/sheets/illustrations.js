@@ -1,7 +1,27 @@
+import { STORYBOOK_CARD_ART, STORYBOOK_INNER_FRAME_SVG } from './cardArtData.js';
+
 /**
  * Kid-friendly 456x456 vector coloring-book line art with data-zone attributes
  * aligned 1:1 with CHARACTERS[i].colorZones sample coordinates.
  */
+
+function renderStorybookArt(characterId, fillMap) {
+  const art = STORYBOOK_CARD_ART[characterId];
+  if (!art) return '';
+  const fillsMarkup = art.zones
+    .map(({ zone, paths }) => {
+      const hex = f(fillMap, zone);
+      return paths
+        .map((d) => `<path data-zone="${zone}" d="${d}" fill="${hex}" stroke="none"/>`)
+        .join('');
+    })
+    .join('\n');
+  return `
+    ${fillsMarkup}
+    <image href="${art.lineartUri}" x="0" y="0" width="456" height="456" preserveAspectRatio="xMidYMid meet"/>
+    ${STORYBOOK_INNER_FRAME_SVG}
+  `;
+}
 
 function f(fillMap, zone, fallback = '#FFFFFF') {
   if (!fillMap || !fillMap[zone]) return fallback;
@@ -12,89 +32,7 @@ export function getIllustrationInnerMarkup(characterId, fillMap = null) {
   const stroke = '#1E1E24';
 
   if (characterId === 'mini-dino') {
-    const cHead = f(fillMap, 'head');
-    const cBody = f(fillMap, 'body');
-    const cBelly = f(fillMap, 'belly');
-    const cTail = f(fillMap, 'tail');
-    const cSpikes = f(fillMap, 'spikes');
-    const cCrown = f(fillMap, 'crown');
-    const cScarf = f(fillMap, 'scarf');
-
-    return `
-      <!-- Cute Chunky Dorsal Spikes along Head, Neck, Back, and Tail -->
-      <path data-zone="spikes" d="M 168 106 C 140 94, 134 128, 160 138 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <path data-zone="spikes" d="M 166 172 C 130 168, 128 202, 160 208 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <path data-zone="spikes" d="M 158 222 C 114 220, 114 260, 154 262 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <path data-zone="spikes" d="M 152 268 C 106 266, 108 308, 150 308 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <path data-zone="spikes" d="M 118 308 C 96 280, 74 294, 84 322 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <path data-zone="spikes" d="M 80 306 C 64 276, 46 288, 56 312 Z" fill="${cSpikes}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-
-      <!-- Fluttering Scarf Tails behind Neck -->
-      <path data-zone="scarf" d="M 176 202 C 150 188, 130 194, 136 212 C 150 214, 162 212, 174 214 Z"
-        fill="${cScarf}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <path data-zone="scarf" d="M 172 214 C 144 216, 130 228, 142 238 C 156 234, 166 226, 174 224 Z"
-        fill="${cScarf}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-
-      <!-- Muscular Dino Tail (distinct coloring zone separated cleanly from hip!) -->
-      <path data-zone="tail" d="M 164 310 C 122 316, 78 306, 44 282 C 34 276, 32 290, 42 308 C 68 352, 118 366, 164 358 Z"
-        fill="${cTail}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
-
-      <!-- Back Leg & 3 Cute Claws -->
-      <path data-zone="body" d="M 164 342 C 158 378, 160 402, 166 410 C 180 416, 210 416, 216 406 C 218 396, 206 392, 204 378 L 210 350 Z"
-        fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path d="M 206 404 L 222 408 L 208 413 Z M 192 408 L 206 414 L 190 416 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
-
-      <!-- Front Leg & 3 Cute Claws -->
-      <path data-zone="body" d="M 244 346 C 244 378, 246 402, 250 410 C 266 416, 298 416, 304 404 C 304 394, 290 390, 286 376 L 288 344 Z"
-        fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path d="M 294 402 L 312 406 L 296 412 Z M 278 408 L 294 414 L 276 416 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
-
-      <!-- Chubby Dino Body & Neck -->
-      <path data-zone="body" d="M 176 206 C 154 240, 146 312, 166 354 C 186 378, 272 378, 296 346 C 314 316, 314 252, 282 212 Z"
-        fill="${cBody}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
-
-      <!-- Big Easy-to-Color Ribbed Oval Belly -->
-      <ellipse data-zone="belly" cx="266" cy="300" rx="46" ry="56"
-        fill="${cBelly}" stroke="${stroke}" stroke-width="5.5"/>
-      <path d="M 232 272 Q 266 280 300 272 M 224 300 Q 266 308 308 300 M 232 328 Q 266 336 300 328"
-        fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
-
-      <!-- Cute Tiny T-Rex Arm & Claws -->
-      <path data-zone="body" d="M 288 248 C 318 244, 332 258, 326 270 C 318 280, 294 274, 284 266"
-        fill="${cBody}" stroke="${stroke}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M 326 260 L 338 262 L 326 267 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
-
-      <!-- Cozy Explorer Scarf Collar & Triangle Bib -->
-      <path data-zone="scarf" d="M 170 202 Q 228 214 288 200 L 292 224 Q 230 238 170 222 Z"
-        fill="${cScarf}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path data-zone="scarf" d="M 218 226 L 284 222 L 260 258 Q 254 264 248 258 Z"
-        fill="${cScarf}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-
-      <!-- Cute Tilted 3-Peak Royal Crown -->
-      <polygon data-zone="crown" points="184,92 178,48 204,68 220,38 236,68 258,48 254,90"
-        fill="${cCrown}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <circle data-zone="crown" cx="178" cy="46" r="6" fill="${cCrown}" stroke="${stroke}" stroke-width="4"/>
-      <circle data-zone="crown" cx="220" cy="36" r="7" fill="${cCrown}" stroke="${stroke}" stroke-width="4"/>
-      <circle data-zone="crown" cx="258" cy="46" r="6" fill="${cCrown}" stroke="${stroke}" stroke-width="4"/>
-      <circle cx="220" cy="78" r="5" fill="#FFFFFF" stroke="${stroke}" stroke-width="3.5"/>
-
-      <!-- Baby T-Rex Head & Rounded Jaw -->
-      <path data-zone="head" d="M 160 144 C 154 96, 200 76, 252 84 C 316 92, 360 120, 354 148 C 350 164, 326 172, 294 172 L 336 174 C 338 188, 304 202, 254 204 C 194 206, 164 178, 160 144 Z"
-        fill="${cHead}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
-
-      <!-- Big Sparkling Kawaii Dino Eye, Eyebrow, Cheek, Nostril & Teeth -->
-      <circle cx="258" cy="128" r="17" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
-      <circle cx="262" cy="127" r="10" fill="${stroke}"/>
-      <circle cx="265" cy="122" r="4" fill="#FFFFFF"/>
-      <circle cx="258" cy="132" r="2" fill="#FFFFFF"/>
-      <path d="M 244 106 Q 258 100 272 106" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="336" cy="124" r="3.5" fill="${stroke}"/>
-      <path d="M 264 170 Q 302 178 334 168" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Tiny cute dino teeth -->
-      <polygon points="292,171 298,181 304,172" fill="#FFFFFF" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
-      <polygon points="314,170 320,180 326,169" fill="#FFFFFF" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
-      <ellipse cx="228" cy="164" rx="11" ry="7" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="4 4"/>
-    `;
+    return renderStorybookArt('mini-dino', fillMap);
   }
 
   if (characterId === 'astro-cat') {
@@ -286,62 +224,7 @@ export function getIllustrationInnerMarkup(characterId, fillMap = null) {
   }
 
   // Default: Power Dog (หมาจอมพลัง)
-  const cBody = f(fillMap, 'body');
-  const cEars = f(fillMap, 'ears');
-  const cCollar = f(fillMap, 'collar');
-  const cArms = f(fillMap, 'arms');
-
-  return `
-    <!-- Flowing Superhero Cape -->
-    <path data-zone="collar" d="M 164 238 L 96 360 Q 150 388 182 362 Z"
-      fill="${cCollar}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-    <path data-zone="collar" d="M 292 238 L 360 360 Q 306 388 274 362 Z"
-      fill="${cCollar}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-    <!-- Hero Legs & Boots -->
-    <path data-zone="body" d="M 176 350 L 170 404 C 170 418, 212 418, 212 404 L 212 350 Z"
-      fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-    <path data-zone="body" d="M 244 350 L 244 404 C 244 418, 286 418, 286 404 L 280 350 Z"
-      fill="${cBody}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-    <!-- Muscular Torso -->
-    <ellipse data-zone="body" cx="228" cy="304" rx="74" ry="72"
-      fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
-    <!-- Chest Star Emblem -->
-    <polygon points="228,258 236,276 256,278 240,292 245,312 228,301 211,312 216,292 200,278 220,276"
-      fill="#FFFFFF" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
-    <!-- Flexing Left Arm & Glove -->
-    <path data-zone="arms" d="M 158 264 C 122 274, 88 258, 92 222 C 95 196, 118 190, 134 202 C 138 220, 140 232, 162 238 Z"
-      fill="${cArms}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-    <circle data-zone="arms" cx="114" cy="192" r="22" fill="${cArms}" stroke="${stroke}" stroke-width="5.5"/>
-    <!-- Flexing Right Arm & Glove -->
-    <path data-zone="arms" d="M 298 264 C 334 274, 368 258, 364 222 C 361 196, 338 190, 322 202 C 318 220, 316 232, 294 238 Z"
-      fill="${cArms}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-    <circle data-zone="arms" cx="342" cy="192" r="22" fill="${cArms}" stroke="${stroke}" stroke-width="5.5"/>
-    <!-- Superhero Collar -->
-    <rect data-zone="collar" x="168" y="212" width="120" height="24" rx="12"
-      fill="${cCollar}" stroke="${stroke}" stroke-width="5.5"/>
-    <circle cx="228" cy="236" r="12" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
-    <!-- Floppy Ears (colored via ears zone) -->
-    <ellipse data-zone="ears" cx="144" cy="154" rx="28" ry="48" transform="rotate(14 144 154)"
-      fill="${cEars}" stroke="${stroke}" stroke-width="6"/>
-    <ellipse data-zone="ears" cx="312" cy="154" rx="28" ry="48" transform="rotate(-14 312 154)"
-      fill="${cEars}" stroke="${stroke}" stroke-width="6"/>
-    <!-- Dog Head -->
-    <ellipse data-zone="body" cx="228" cy="146" rx="74" ry="66"
-      fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
-    <!-- Hero Eye Patches -->
-    <circle data-zone="ears" cx="196" cy="144" r="22" fill="${cEars}" stroke="${stroke}" stroke-width="4"/>
-    <circle data-zone="ears" cx="260" cy="144" r="22" fill="${cEars}" stroke="${stroke}" stroke-width="4"/>
-    <!-- Snout -->
-    <ellipse cx="228" cy="174" rx="34" ry="23" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
-    <!-- Eyes & Sparkles -->
-    <circle cx="196" cy="144" r="10.5" fill="${stroke}"/>
-    <circle cx="260" cy="144" r="10.5" fill="${stroke}"/>
-    <circle cx="199" cy="140" r="3.8" fill="#FFFFFF"/>
-    <circle cx="263" cy="140" r="3.8" fill="#FFFFFF"/>
-    <!-- Big Nose & Happy Smile -->
-    <ellipse cx="228" cy="166" rx="13" ry="9" fill="${stroke}"/>
-    <path d="M 212 182 Q 228 196 244 182" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
-  `;
+  return renderStorybookArt('power-dog', fillMap);
 }
 
 export function buildIllustrationSvg(characterId, fillMap = null) {

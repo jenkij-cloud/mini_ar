@@ -86,9 +86,12 @@ export function buildColoringSheetSvg(
   const studentStripMarkup = includeStudentHeader
     ? `
       <g class="student-header">
-        <rect x="44" y="166" width="${SVG_W - 88}" height="46" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
-        <text x="64" y="195" font-family="Anuphan, sans-serif" font-size="14.5" font-weight="600" fill="#262320">
-          ชื่อ-นามสกุล ...........................................................   ชั้น ...................   เลขที่ ...........
+        <rect x="44" y="164" width="${SVG_W - 88}" height="46" rx="14" fill="#FFFFFF" stroke="#D4CAB9" stroke-width="1.8"/>
+        <g transform="translate(64, 179)" fill="none" stroke="${accent}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 11 2 L 14 5 L 5 14 L 1 15 L 2 11 Z"/>
+        </g>
+        <text x="88" y="193" font-family="Anuphan, sans-serif" font-size="14" font-weight="600" fill="#262320">
+          ชื่อ-นามสกุล ..........................................................   ชั้น ................   เลขที่ ..........
         </text>
       </g>
     `
@@ -99,11 +102,11 @@ export function buildColoringSheetSvg(
     const qrData = generateQrInnerSvg(getPublicArUrl(character.id));
     qrHeaderMarkup = `
       <g class="header-qr">
-        <rect x="654" y="46" width="92" height="102" rx="12" fill="#FFFFFF" stroke="#D4CAB9" stroke-width="1.6"/>
-        <svg x="664" y="51" width="72" height="72" viewBox="0 0 ${qrData.viewBoxSize} ${qrData.viewBoxSize}">
+        <rect x="652" y="42" width="96" height="106" rx="14" fill="#FFFFFF" stroke="${accent}" stroke-width="1.8"/>
+        <svg x="664" y="49" width="72" height="72" viewBox="0 0 ${qrData.viewBoxSize} ${qrData.viewBoxSize}">
           ${qrData.rectsMarkup}
         </svg>
-        <text x="700" y="139" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="9.5" font-weight="600" fill="#262320">
+        <text x="700" y="139" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="9.5" font-weight="700" fill="#262320">
           สแกนเปิดเว็บ AR
         </text>
       </g>
@@ -112,33 +115,34 @@ export function buildColoringSheetSvg(
 
   const borderMarkup = getDecorativeBorderMarkup(character.id);
   const innerArt = getIllustrationInnerMarkup(character.id, fillColorsMap);
-  const legendTitleY = legendCount > 4 ? 975 : 982;
+  const legendTitleY = legendCount > 4 ? 974 : 980;
   const footerTipY = legendCount > 4 ? 1094 : 1078;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SVG_W} ${SVG_H}" width="100%" height="100%" style="background:#FFFFFF">
     <!-- Outer Page Frame -->
     <rect x="0" y="0" width="${SVG_W}" height="${SVG_H}" fill="#FFFFFF"/>
-    <rect x="20" y="20" width="${SVG_W - 40}" height="${SVG_H - 40}" rx="22" fill="none" stroke="#E6DFD3" stroke-width="2.5"/>
+    <rect x="20" y="20" width="${SVG_W - 40}" height="${SVG_H - 40}" rx="24" fill="none" stroke="#E6DFD3" stroke-width="2.5"/>
 
-    <!-- Classroom Worksheet Header Banner -->
-    <rect x="44" y="38" width="${SVG_W - 88}" height="118" rx="18" fill="${headerBg}" stroke="#E6DFD3" stroke-width="2.2"/>
-    <rect x="44" y="38" width="10" height="118" rx="5" fill="${accent}"/>
-    <text x="70" y="72" font-family="Mali, Anuphan, sans-serif" font-size="22" font-weight="700" fill="${accent}">
-      ColorAlive AR
+    <!-- Picture-Book Classroom Header Banner -->
+    <rect x="44" y="34" width="${SVG_W - 88}" height="120" rx="20" fill="${headerBg}" stroke="#E6DFD3" stroke-width="2.2"/>
+    <rect x="44" y="34" width="12" height="120" rx="6" fill="${accent}"/>
+    <rect x="68" y="48" width="148" height="26" rx="13" fill="${accent}"/>
+    <text x="142" y="65.5" text-anchor="middle" font-family="Mali, Anuphan, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF">
+      ColorAlive AR • 3D
     </text>
-    <text x="234" y="72" font-family="Anuphan, sans-serif" font-size="17" font-weight="700" fill="#262320">
-      • ${character.nameTh} (${character.nameEn})
+    <text x="228" y="67" font-family="Anuphan, sans-serif" font-size="18.5" font-weight="700" fill="#262320">
+      ${character.nameTh} (${character.nameEn})
     </text>
-    <text x="70" y="99" font-family="Anuphan, sans-serif" font-size="12.5" fill="#4E4840">
-      1. ระบายสีตรงกลางให้เต็มช่อง   2. ส่องกล้องบนเว็บ   3. กดดูดสีและแตะปลุก 3 มิติ!
+    <text x="68" y="96" font-family="Anuphan, sans-serif" font-size="12.5" font-weight="600" fill="#4E4840">
+      1. ระบายสีรูปตรงกลางให้สวยงาม   •   2. ส่องกล้องเว็บ   •   3. กดดูดสีแล้วแตะเล่นท่า 3 มิติ!
     </text>
-    <rect x="70" y="114" width="222" height="27" rx="13.5" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.3"/>
-    <text x="181" y="132" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="11.8" font-weight="600" fill="#2C6E57">
+    <rect x="68" y="112" width="234" height="28" rx="14" fill="#ECF6F2" stroke="#3E8E72" stroke-width="1.4"/>
+    <text x="185" y="130" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="11.8" font-weight="700" fill="#2C6E57">
       เว้นกรอบลวดลายรอบนอกไว้สแกนนะ
     </text>
     ${
       includeQrCode
-        ? `<text x="304" y="132" font-family="Anuphan, sans-serif" font-size="11.5" fill="#6A645B">
+        ? `<text x="314" y="130" font-family="Anuphan, sans-serif" font-size="11.5" font-weight="500" fill="#6A645B">
             สแกน QR มุมขวาเพื่อเปิดกล้อง AR
           </text>`
         : ''
@@ -152,16 +156,16 @@ export function buildColoringSheetSvg(
     <svg x="${targetX}" y="${targetY}" width="${TARGET_SIZE_PX}" height="${TARGET_SIZE_PX}" viewBox="0 0 ${TARGET_SIZE_PX} ${TARGET_SIZE_PX}">
       ${borderMarkup}
       <rect x="${inset - 4}" y="${inset - 4}" width="${DRAW_SIZE_PX + 8}" height="${DRAW_SIZE_PX + 8}"
-        rx="18" fill="#FFFFFF" stroke="#262320" stroke-width="3.8"/>
+        rx="20" fill="#FFFFFF" stroke="#262320" stroke-width="4"/>
       <svg x="${inset}" y="${inset}" width="${DRAW_SIZE_PX}" height="${DRAW_SIZE_PX}" viewBox="0 0 456 456">
         <rect x="0" y="0" width="456" height="456" fill="#FFFFFF"/>
         ${innerArt}
       </svg>
     </svg>
 
-    <!-- Bottom Legend & Tips -->
+    <!-- Bottom Color Palette Guide & Tips -->
     <text x="${SVG_W / 2}" y="${legendTitleY}" text-anchor="middle" font-family="Anuphan, sans-serif" font-size="14" font-weight="700" fill="#262320">
-      ส่วนที่ระบายสีแล้วเปลี่ยนสีเป็น 3 มิติได้ (${character.nameTh} • ${legendCount} ส่วน)
+      ส่วนที่ระบายสีได้ (${character.nameTh} • ${legendCount} ส่วน) — ระบายสีตามจินตนาการได้เลย!
     </text>
     ${legendMarkup}
 
