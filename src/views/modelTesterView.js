@@ -1,13 +1,16 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   CHARACTERS,
   getCharacterById,
   getDefaultColorsMap,
 } from '../data/characters.js';
 import { buildProceduralCharacter } from '../models/proceduralCharacters.js';
+import { createIronHeroLiveFx } from '../models/ironHeroLiveFx.js';
 import { buildColoringSheetSvg } from '../sheets/sheetGenerator.js';
+import { soundFx } from '../ar/soundFx.js';
 import { icon } from '../ui/icons.js';
 
 export function mountModelTesterView(container) {
@@ -19,6 +22,7 @@ export function mountModelTesterView(container) {
   let loadedMixer = null;
   let loadedClips = [];
   let activeAction = null;
+  let liveFx = null;
   let zoneMaterials = {};
   let currentColors = getDefaultColorsMap(targetCharacter);
   let proceduralFallback = null;
@@ -111,12 +115,20 @@ export function mountModelTesterView(container) {
   const toggleSheet = container.querySelector('#toggle-ref-sheet');
   const toggleAxes = container.querySelector('#toggle-axes');
 
-  // Setup Three.js Viewport
+  // Setup Three.js Viewport with Cinema Studio PBR Reflections
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.85;
+  pmrem.dispose();
+
   const camera = new THREE.PerspectiveCamera(45, 4 / 3, 1, 3000);
   camera.position.set(110, 140, 210);
 
@@ -125,10 +137,13 @@ export function mountModelTesterView(container) {
   controls.target.set(0, 52, 0);
   controls.update();
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.3));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
   keyLight.position.set(140, 260, 200);
   scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.85);
+  rimLight.position.set(-120, 180, -220);
+  scene.add(rimLight);
 
   const deskMesh = new THREE.Mesh(
     new THREE.CircleGeometry(240, 48).rotateX(-Math.PI / 2),
@@ -180,6 +195,10 @@ export function mountModelTesterView(container) {
   }
 
   function clearCurrentModel() {
+    if (liveFx) {
+      liveFx.dispose();
+      liveFx = null;
+    }
     if (loadedRoot) {
       modelContainer.remove(loadedRoot);
       loadedRoot.traverse((obj) => {
@@ -287,9 +306,16 @@ export function mountModelTesterView(container) {
       });
 
       loadedClips = gltf.animations || [];
+      if (targetCharacter.id === 'iron-hero') {
+        liveFx = createIronHeroLiveFx(root, rawScene, zoneMaterials);
+        for (const [p, h] of Object.entries(currentColors)) {
+          liveFx.setZoneColor(p, h);
+        }
+      }
       if (loadedClips.length > 0) {
         loadedMixer = new THREE.AnimationMixer(rawScene);
-        activeAction = loadedMixer.clipAction(loadedClips[0]);
+        const idle = loadedClips.find((c) => c.name.toLowerCase() === 'idle') || loadedClips[0];
+        activeAction = loadedMixer.clipAction(idle);
         activeAction.play();
       }
 
@@ -418,6 +444,7 @@ export function mountModelTesterView(container) {
             if (m.color) m.color.set(hex);
             if (cfg?.tintEmissive && m.emissive) m.emissive.set(hex);
           }
+          liveFx?.setZoneColor(part, hex);
         }
       });
     });
@@ -437,6 +464,19 @@ export function mountModelTesterView(container) {
             if (activeAction && activeAction !== nextAct) activeAction.fadeOut(0.2);
             activeAction = nextAct;
           }
+        }
+        liveFx?.triggerAnimation(clipName);
+        const cid = clipName.toLowerCase();
+        if (cid.includes('fly') || cid.includes('takeoff') || cid.includes('hover') || cid.includes('rocket') || cid.includes('jet')) {
+          soundFx.playJetTakeoff();
+        } else if (cid.includes('repulsor') || cid.includes('blast') || cid.includes('beam')) {
+          soundFx.playRepulsorBlast();
+        } else if (cid.includes('spin')) {
+          soundFx.playSpin();
+        } else if (cid.includes('jump') || cid.includes('boost')) {
+          soundFx.playJumpFlex();
+        } else {
+          soundFx.playTap();
         }
       });
     });
@@ -505,6 +545,7 @@ export function mountModelTesterView(container) {
     const dt = Math.min(0.05, clock.getDelta());
     controls.update();
     if (loadedMixer) loadedMixer.update(dt);
+    if (liveFx) liveFx.update(dt);
     if (proceduralFallback) proceduralFallback.update(dt);
     renderer.render(scene, camera);
   }
@@ -524,6 +565,7 @@ export function mountModelTesterView(container) {
       sheetMesh.material.map?.dispose();
       sheetMesh.material.dispose();
       axesHelper.dispose();
+      envTex.dispose();
       renderer.dispose();
     },
   };

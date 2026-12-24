@@ -1,25 +1,31 @@
 import { STORYBOOK_CARD_ART, STORYBOOK_INNER_FRAME_SVG } from './cardArtData.js';
+import { getSceneBackdropMarkup } from './sceneBackdrops.js';
+import { getFullSceneLineartUri } from './fullSceneArt.js';
 
 /**
  * Kid-friendly 456x456 vector coloring-book line art with data-zone attributes
  * aligned 1:1 with CHARACTERS[i].colorZones sample coordinates.
  */
 
-function renderStorybookArt(characterId, fillMap) {
+function renderStorybookArt(characterId, fillMap, showInnerFrame = true, showBackdrop = false) {
   const art = STORYBOOK_CARD_ART[characterId];
   if (!art) return '';
+  const fullSceneUri = showBackdrop ? getFullSceneLineartUri(characterId) : '';
+  const backdropMarkup = showBackdrop && !fullSceneUri ? getSceneBackdropMarkup(characterId) : '';
+  const activeLineartUri = fullSceneUri || art.lineartUri;
   const fillsMarkup = art.zones
     .map(({ zone, paths }) => {
-      const hex = f(fillMap, zone);
+      const hex = zone === '_ink' ? '#262320' : f(fillMap, zone);
       return paths
-        .map((d) => `<path data-zone="${zone}" d="${d}" fill="${hex}" stroke="none"/>`)
+        .map((d) => `<path data-zone="${zone}" d="${d}" fill="${hex}" fill-rule="evenodd" stroke="none"/>`)
         .join('');
     })
     .join('\n');
   return `
+    ${backdropMarkup}
     ${fillsMarkup}
-    <image href="${art.lineartUri}" x="0" y="0" width="456" height="456" preserveAspectRatio="xMidYMid meet"/>
-    ${STORYBOOK_INNER_FRAME_SVG}
+    <image href="${activeLineartUri}" x="0" y="0" width="456" height="456" preserveAspectRatio="xMidYMid meet"/>
+    ${showInnerFrame ? STORYBOOK_INNER_FRAME_SVG : ''}
   `;
 }
 
@@ -28,208 +34,49 @@ function f(fillMap, zone, fallback = '#FFFFFF') {
   return fillMap[zone];
 }
 
-export function getIllustrationInnerMarkup(characterId, fillMap = null) {
-  const stroke = '#1E1E24';
+export function getIllustrationInnerMarkup(characterId, fillMap = null, options = null) {
+  const showInnerFrame = options?.showInnerFrame !== false;
+  const showBackdrop = Boolean(options?.showBackdrop);
 
   if (characterId === 'mini-dino') {
-    return renderStorybookArt('mini-dino', fillMap);
+    return renderStorybookArt('mini-dino', fillMap, showInnerFrame, showBackdrop);
   }
 
   if (characterId === 'astro-cat') {
-    const cBody = f(fillMap, 'body');
-    const cEars = f(fillMap, 'ears');
-    const cSuit = f(fillMap, 'suit');
-    const cJet = f(fillMap, 'jetpack');
+    return renderStorybookArt('astro-cat', fillMap, showInnerFrame, showBackdrop);
+  }
 
-    return `
-      <!-- Jetpack Wings & Thrusters -->
-      <path data-zone="jetpack" d="M 164 250 L 96 276 L 106 328 L 166 312 Z"
-        fill="${cJet}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path data-zone="jetpack" d="M 292 250 L 360 276 L 350 328 L 290 312 Z"
-        fill="${cJet}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Flames -->
-      <path d="M 124 326 Q 134 362 146 324 M 310 324 Q 322 362 332 326"
-        fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Space Boots & Legs -->
-      <path data-zone="suit" d="M 176 340 L 172 396 C 172 414, 214 414, 214 396 L 214 342 Z"
-        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path data-zone="suit" d="M 242 342 L 242 396 C 242 414, 284 414, 284 396 L 280 340 Z"
-        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Space Arms -->
-      <path data-zone="suit" d="M 164 246 C 130 242, 118 214, 134 196 C 148 184, 166 206, 174 228 Z"
-        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path data-zone="suit" d="M 292 246 C 326 242, 338 214, 322 196 C 308 184, 290 206, 282 228 Z"
-        fill="${cSuit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Space Suit Torso -->
-      <rect data-zone="suit" x="166" y="232" width="124" height="120" rx="44"
-        fill="${cSuit}" stroke="${stroke}" stroke-width="6"/>
-      <!-- Chest Star Control -->
-      <rect x="198" y="266" width="60" height="40" rx="10" fill="#FFFFFF" stroke="${stroke}" stroke-width="4"/>
-      <circle cx="215" cy="286" r="6" fill="${stroke}"/>
-      <line x1="229" y1="280" x2="246" y2="280" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
-      <line x1="229" y1="292" x2="246" y2="292" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
-      <!-- Cat Ears -->
-      <polygon data-zone="ears" points="146,126 144,64 194,100" fill="${cEars}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <polygon data-zone="ears" points="310,126 312,64 262,100" fill="${cEars}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Helmet Outer Ring -->
-      <circle cx="228" cy="154" r="88" fill="#FFFFFF" stroke="${stroke}" stroke-width="6"/>
-      <!-- Cat Head Inside Helmet -->
-      <circle data-zone="body" cx="228" cy="158" r="66" fill="${cBody}" stroke="${stroke}" stroke-width="5.5"/>
-      <!-- Cat Face Features -->
-      <circle cx="204" cy="150" r="10" fill="${stroke}"/>
-      <circle cx="252" cy="150" r="10" fill="${stroke}"/>
-      <circle cx="207" cy="146" r="3.5" fill="#FFFFFF"/>
-      <circle cx="255" cy="146" r="3.5" fill="#FFFFFF"/>
-      <polygon points="222,164 234,164 228,172" fill="${stroke}"/>
-      <path d="M 212 178 Q 222 186 228 176 Q 234 186 244 178" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
-      <!-- Whiskers -->
-      <line x1="172" y1="158" x2="192" y2="162" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
-      <line x1="170" y1="172" x2="192" y2="170" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
-      <line x1="284" y1="158" x2="264" y2="162" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
-      <line x1="286" y1="172" x2="264" y2="170" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
-      <!-- Helmet Collar Rim -->
-      <rect x="172" y="216" width="112" height="22" rx="11" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
-    `;
+  if (characterId === 'spider-hero') {
+    return renderStorybookArt('spider-hero', fillMap, showInnerFrame, showBackdrop);
+  }
+
+  if (characterId === 'iron-hero') {
+    return renderStorybookArt('iron-hero', fillMap, showInnerFrame, showBackdrop);
   }
 
   if (characterId === 'ghost-rider-cat') {
-    const cHead = f(fillMap, 'head');
-    const cOutfit = f(fillMap, 'outfit');
-    const cFlame = f(fillMap, 'flame');
-
-    return `
-      <!-- Flaming Tail on Right -->
-      <path data-zone="flame" d="M 294 342 C 334 342, 378 320, 380 278 C 382 248, 358 228, 344 216 C 354 240, 342 252, 326 244 C 334 268, 326 298, 294 316 Z"
-        fill="${cFlame}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Flame Crown Above Head -->
-      <path data-zone="flame" d="M 164 128 C 148 92, 166 58, 190 78 C 194 42, 224 22, 232 58 C 246 28, 276 42, 270 78 C 294 60, 310 92, 292 128 Z"
-        fill="${cFlame}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Biker Boots & Legs -->
-      <path data-zone="outfit" d="M 176 348 L 170 402 C 170 416, 212 416, 212 402 L 212 348 Z"
-        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path data-zone="outfit" d="M 244 348 L 244 402 C 244 416, 286 416, 286 402 L 280 348 Z"
-        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Biker Sleeves & Gloves -->
-      <path data-zone="outfit" d="M 166 250 L 116 292 L 136 330 L 174 298 Z"
-        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <circle cx="122" cy="322" r="18" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
-      <path data-zone="outfit" d="M 290 250 L 340 292 L 320 330 L 282 298 Z"
-        fill="${cOutfit}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <circle cx="334" cy="322" r="18" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
-      <!-- Biker Jacket Torso -->
-      <rect data-zone="outfit" x="164" y="238" width="128" height="122" rx="34"
-        fill="${cOutfit}" stroke="${stroke}" stroke-width="6"/>
-      <!-- Jacket Lapels & Belt -->
-      <polygon points="196,240 228,274 260,240" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/>
-      <rect x="164" y="324" width="128" height="16" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
-      <rect x="214" y="320" width="28" height="24" rx="5" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
-      <!-- Cat Ears -->
-      <polygon data-zone="head" points="162,138 152,78 202,110" fill="${cHead}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <polygon data-zone="head" points="294,138 304,78 254,110" fill="${cHead}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Cat Head -->
-      <ellipse data-zone="head" cx="228" cy="164" rx="68" ry="58"
-        fill="${cHead}" stroke="${stroke}" stroke-width="6"/>
-      <!-- Cool Biker Shades -->
-      <path d="M 166 156 L 216 156 L 210 182 Q 186 190 166 174 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <path d="M 290 156 L 240 156 L 246 182 Q 270 190 290 174 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/>
-      <line x1="216" y1="162" x2="240" y2="162" stroke="${stroke}" stroke-width="5"/>
-      <!-- Nose & Confident Smirk -->
-      <polygon points="222,188 234,188 228,196" fill="${stroke}"/>
-      <path d="M 212 204 Q 228 214 244 202" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
-    `;
+    return renderStorybookArt('ghost-rider-cat', fillMap, showInnerFrame, showBackdrop);
   }
 
   if (characterId === 'happy-robot') {
-    const cBody = f(fillMap, 'body');
-    const cLimbs = f(fillMap, 'limbs');
-    const cVisor = f(fillMap, 'visor');
-
-    return `
-      <!-- Antenna -->
-      <line x1="228" y1="62" x2="228" y2="90" stroke="${stroke}" stroke-width="5.5" stroke-linecap="round"/>
-      <circle data-zone="body" cx="228" cy="54" r="12" fill="${cBody}" stroke="${stroke}" stroke-width="5"/>
-      <!-- Robot Legs & Boots -->
-      <rect data-zone="limbs" x="174" y="346" width="38" height="62" rx="14" fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5"/>
-      <rect data-zone="limbs" x="244" y="346" width="38" height="62" rx="14" fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5"/>
-      <!-- Robot Arms & Claws -->
-      <path data-zone="limbs" d="M 156 244 L 96 254 C 86 256, 86 292, 102 294 L 158 286 Z"
-        fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <circle cx="94" cy="274" r="16" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
-      <path data-zone="limbs" d="M 300 244 L 360 254 C 370 256, 370 292, 354 294 L 298 286 Z"
-        fill="${cLimbs}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <circle cx="362" cy="274" r="16" fill="#FFFFFF" stroke="${stroke}" stroke-width="5"/>
-      <!-- Robot Torso Armor -->
-      <rect data-zone="body" x="156" y="226" width="144" height="128" rx="30"
-        fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
-      <!-- Chest Gauge -->
-      <rect x="192" y="256" width="72" height="46" rx="12" fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5"/>
-      <circle cx="212" cy="279" r="8" fill="${stroke}"/>
-      <line x1="228" y1="273" x2="250" y2="273" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
-      <line x1="228" y1="285" x2="250" y2="285" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>
-      <!-- Neck -->
-      <rect data-zone="limbs" x="206" y="202" width="44" height="28" rx="8" fill="${cLimbs}" stroke="${stroke}" stroke-width="5"/>
-      <!-- Ear Bolts -->
-      <rect data-zone="limbs" x="138" y="138" width="20" height="36" rx="8" fill="${cLimbs}" stroke="${stroke}" stroke-width="5"/>
-      <rect data-zone="limbs" x="298" y="138" width="20" height="36" rx="8" fill="${cLimbs}" stroke="${stroke}" stroke-width="5"/>
-      <!-- Robot Head Dome -->
-      <rect data-zone="body" x="154" y="90" width="148" height="118" rx="38"
-        fill="${cBody}" stroke="${stroke}" stroke-width="6"/>
-      <!-- Face Visor Screen -->
-      <rect data-zone="visor" x="174" y="132" width="108" height="58" rx="20"
-        fill="${cVisor}" stroke="${stroke}" stroke-width="5"/>
-      <!-- Cute Glowing Eyes inside Visor -->
-      <circle cx="204" cy="158" r="10" fill="#FFFFFF"/>
-      <circle cx="252" cy="158" r="10" fill="#FFFFFF"/>
-      <path d="M 212 176 Q 228 186 244 176" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
-    `;
+    return renderStorybookArt('happy-robot', fillMap, showInnerFrame, showBackdrop);
   }
 
   if (characterId === 'clever-fox') {
-    const cCoat = f(fillMap, 'coat');
-
-    return `
-      <!-- Fluffy Fox Tail on Right -->
-      <path data-zone="coat" d="M 278 334 C 336 334, 384 300, 382 254 C 380 220, 348 214, 326 238 C 304 264, 294 298, 274 316 Z"
-        fill="${cCoat}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
-      <path d="M 352 224 C 368 228, 382 246, 378 272 C 360 272, 348 258, 340 246"
-        fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/>
-      <!-- Fox Legs -->
-      <path data-zone="coat" d="M 182 340 L 178 402 C 178 414, 212 414, 212 402 L 214 342 Z"
-        fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <path data-zone="coat" d="M 244 342 L 246 402 C 246 414, 280 414, 280 402 L 274 340 Z"
-        fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Fox Body -->
-      <ellipse data-zone="coat" cx="222" cy="300" rx="68" ry="70"
-        fill="${cCoat}" stroke="${stroke}" stroke-width="6"/>
-      <!-- White Chest Fur -->
-      <path d="M 188 242 Q 222 256 256 242 C 254 290, 240 322, 222 332 C 204 322, 190 290, 188 242 Z"
-        fill="#FFFFFF" stroke="${stroke}" stroke-width="4.5" stroke-linejoin="round"/>
-      <!-- Fox Ears -->
-      <polygon data-zone="coat" points="164,132 146,62 206,102" fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <polygon data-zone="coat" points="292,132 310,62 250,102" fill="${cCoat}" stroke="${stroke}" stroke-width="5.5" stroke-linejoin="round"/>
-      <!-- Fox Head -->
-      <path data-zone="coat" d="M 150 156 C 150 112, 186 94, 228 94 C 270 94, 306 112, 306 156 C 306 196, 264 226, 228 226 C 192 226, 150 196, 150 156 Z"
-        fill="${cCoat}" stroke="${stroke}" stroke-width="6" stroke-linejoin="round"/>
-      <!-- White Fox Cheeks -->
-      <path d="M 152 162 Q 186 168 214 218 Q 168 206 152 162 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="4"/>
-      <path d="M 304 162 Q 270 168 242 218 Q 288 206 304 162 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="4"/>
-      <!-- Eyes, Nose & Smile -->
-      <circle cx="198" cy="152" r="10" fill="${stroke}"/>
-      <circle cx="258" cy="152" r="10" fill="${stroke}"/>
-      <circle cx="201" cy="148" r="3.5" fill="#FFFFFF"/>
-      <circle cx="261" cy="148" r="3.5" fill="#FFFFFF"/>
-      <ellipse cx="228" cy="184" rx="11" ry="8" fill="${stroke}"/>
-      <path d="M 214 198 Q 228 210 242 198" fill="none" stroke="${stroke}" stroke-width="4.5" stroke-linecap="round"/>
-    `;
+    return renderStorybookArt('clever-fox', fillMap, showInnerFrame, showBackdrop);
   }
 
   // Default: Power Dog (หมาจอมพลัง)
-  return renderStorybookArt('power-dog', fillMap);
+  return renderStorybookArt('power-dog', fillMap, showInnerFrame, showBackdrop);
 }
 
-export function buildIllustrationSvg(characterId, fillMap = null) {
+export function buildIllustrationSvg(
+  characterId,
+  fillMap = null,
+  options = { showInnerFrame: false, showBackdrop: true }
+) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 456" width="456" height="456">
     <rect x="0" y="0" width="456" height="456" fill="#FFFFFF"/>
-    ${getIllustrationInnerMarkup(characterId, fillMap)}
+    ${getIllustrationInnerMarkup(characterId, fillMap, options)}
   </svg>`;
 }

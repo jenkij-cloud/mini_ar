@@ -1643,4 +1643,9 @@ a {
     padding: 0 !important;
     margin: 0 !important;
   }
+  .print-sheet-container svg {
+    width: 210mm !important;
+    height: 297mm !important;
+    display: block;
+  }
 }

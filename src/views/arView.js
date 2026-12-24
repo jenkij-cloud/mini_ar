@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   BOARD_CONFIG,
   CHARACTERS,
@@ -197,6 +198,7 @@ export function mountArView(container, initialCharId) {
   const snapRetakeBtn = container.querySelector('#snap-retake-btn');
 
   let lastSnapshotDataUrl = null;
+  let envTex = null;
   let shoutTimer = 0;
 
   function showShout(text) {
@@ -230,10 +232,18 @@ export function mountArView(container, initialCharId) {
     starBurst?.trigger(68);
     showShout(anim.shoutTh);
 
-    if (anim.id.toLowerCase().includes('spin')) soundFx.playSpin();
-    else if (anim.id.toLowerCase().includes('jump') || anim.id.toLowerCase().includes('boost'))
+    const aid = anim.id.toLowerCase();
+    if (aid.includes('fly') || aid.includes('takeoff') || aid.includes('hover') || aid.includes('rocket') || aid.includes('jet')) {
+      soundFx.playJetTakeoff();
+    } else if (aid.includes('repulsor') || aid.includes('blast') || aid.includes('beam')) {
+      soundFx.playRepulsorBlast();
+    } else if (aid.includes('spin')) {
+      soundFx.playSpin();
+    } else if (aid.includes('jump') || aid.includes('boost')) {
       soundFx.playJumpFlex();
-    else soundFx.playTap();
+    } else {
+      soundFx.playTap();
+    }
 
     if (speakVocab && !soundFx.isMuted() && voiceFx.isEnabled()) {
       voiceFx.speakCharacter(currentCharacter);
@@ -292,20 +302,32 @@ export function mountArView(container, initialCharId) {
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
 
     scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.78;
+    pmrem.dispose();
+
     camera = new THREE.PerspectiveCamera(45, 4 / 3, 1, 10000);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.25);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
     keyLight.position.set(120, 260, 220);
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight(0xfff1d6, 0.55);
     fillLight.position.set(-160, 120, -140);
     scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.8);
+    rimLight.position.set(-100, 180, -220);
+    scene.add(rimLight);
 
     boardGroup = new THREE.Group();
     boardGroup.matrixAutoUpdate = false;
@@ -1278,6 +1300,7 @@ export function mountArView(container, initialCharId) {
         sandboxDeskMesh.geometry?.dispose();
         sandboxDeskMesh.material?.dispose();
       }
+      envTex?.dispose();
       renderer?.dispose();
     },
   };

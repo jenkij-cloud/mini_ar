@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { getDefaultColorsMap } from '../data/characters.js';
 import { buildProceduralCharacter } from './proceduralCharacters.js';
+import { createIronHeroLiveFx } from './ironHeroLiveFx.js';
 
 const gltfLoader = new GLTFLoader();
 
@@ -98,6 +99,8 @@ export async function loadCharacterModel(character, initialColors = null) {
     });
 
     const hasEmbeddedAnims = Boolean(gltf.animations?.length);
+    const liveFx =
+      character.id === 'iron-hero' ? createIronHeroLiveFx(root, model, zoneMats) : null;
     const mixer = hasEmbeddedAnims ? new THREE.AnimationMixer(model) : null;
     const actions = {};
     let idleClip = null;
@@ -142,6 +145,7 @@ export async function loadCharacterModel(character, initialColors = null) {
           m.emissive.set(hex);
         }
       }
+      liveFx?.setZoneColor(part, hex);
     }
 
     function setAllColors(map) {
@@ -168,6 +172,7 @@ export async function loadCharacterModel(character, initialColors = null) {
     }
 
     function playAnimation(animId) {
+      liveFx?.triggerAnimation(animId);
       if (mixer) {
         const key = (animId || '').toLowerCase();
         const target =
@@ -193,6 +198,7 @@ export async function loadCharacterModel(character, initialColors = null) {
     }
 
     function update(dt) {
+      liveFx?.update(dt);
       if (mixer) {
         mixer.update(dt);
         return;
@@ -257,6 +263,7 @@ export async function loadCharacterModel(character, initialColors = null) {
     }
 
     function dispose() {
+      liveFx?.dispose();
       if (paperTex) paperTex.dispose();
       root.traverse((obj) => {
         if (obj.geometry) obj.geometry.dispose();

@@ -4,7 +4,7 @@ import { buildTrackingTargetSvg } from '../sheets/sheetGenerator.js';
 
 const DB_NAME = 'coloralive-ar-db';
 const STORE_NAME = 'targets';
-const CACHE_KEY = 'mind-targets-v10-dog-9zones';
+const CACHE_KEY = 'mind-targets-v36-ribbon-spiderweb-polish';
 const STATIC_MIND_URL = './targets/coloralive.mind';
 
 function openDb() {
