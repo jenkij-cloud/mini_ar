@@ -12,6 +12,7 @@ import { getCompiledTargetsBuffer } from '../ar/targetCompiler.js';
 import {
   extractColorsFromBoard,
   extractZoneColorsFromFlatCanvas,
+  preloadCharacterLineartMask,
 } from '../ar/colorCapture.js';
 import { soundFx } from '../ar/soundFx.js';
 import { voiceFx } from '../ar/voiceFx.js';
@@ -48,6 +49,8 @@ export function mountArView(container, initialCharId) {
   let showPaperTexture = false;
   let lastWarpedCanvas = null;
   let isTargetVisible = false;
+  let hasRawBoardMatrix = false;
+  const latestRawBoardMatrix = new THREE.Matrix4();
   let photoImageEl = null;
 
   let videoStream = null;
@@ -256,6 +259,7 @@ export function mountArView(container, initialCharId) {
     if (isSame) return;
 
     currentCharacter = character;
+    preloadCharacterLineartMask(character.id);
     if (!autoDetect) {
       charSelect.value = character.id;
     }
@@ -302,30 +306,30 @@ export function mountArView(container, initialCharId) {
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.02;
 
     scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
-    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.78;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.65;
     pmrem.dispose();
 
     camera = new THREE.PerspectiveCamera(45, 4 / 3, 1, 10000);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.92);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.38);
     keyLight.position.set(120, 260, 220);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xfff1d6, 0.55);
+    const fillLight = new THREE.DirectionalLight(0xfcfaf6, 0.48);
     fillLight.position.set(-160, 120, -140);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.8);
+    const rimLight = new THREE.DirectionalLight(0xf1f5f9, 0.58);
     rimLight.position.set(-100, 180, -220);
     scene.add(rimLight);
 
@@ -564,12 +568,14 @@ export function mountArView(container, initialCharId) {
       inputHeight: height,
       targetsBuffer,
       interestedTargetIndex: autoDetect ? -1 : currentCharacter.targetIndex,
-      onUpdate: ({ found, character, boardMatrix }) => {
+      onUpdate: ({ found, character, boardMatrix, rawBoardMatrix }) => {
         if (destroyed || mode !== 'camera') return;
         isTargetVisible = found;
         if (isPinned) return;
 
         if (found) {
+          latestRawBoardMatrix.copy(rawBoardMatrix || boardMatrix);
+          hasRawBoardMatrix = true;
           guideBox.style.display = 'none';
           boardGroup.visible = true;
           boardGroup.matrix.copy(boardMatrix);
@@ -579,6 +585,7 @@ export function mountArView(container, initialCharId) {
             ensureCharacterModel(character);
           }
         } else {
+          hasRawBoardMatrix = false;
           boardGroup.visible = false;
           guideBox.style.display = 'grid';
           statusPill.classList.remove('found');
@@ -708,6 +715,8 @@ export function mountArView(container, initialCharId) {
       );
       if (res.found) {
         isTargetVisible = true;
+        latestRawBoardMatrix.copy(res.rawBoardMatrix || res.boardMatrix);
+        hasRawBoardMatrix = true;
         await ensureCharacterModel(res.character);
         boardGroup.matrix.copy(res.boardMatrix);
         boardGroup.visible = true;
@@ -716,6 +725,7 @@ export function mountArView(container, initialCharId) {
         captureColorsFromCurrentTrack();
       } else {
         isTargetVisible = false;
+        hasRawBoardMatrix = false;
         boardGroup.visible = false;
         statusPill.classList.remove('found');
         statusPill.textContent = 'ไม่พบกรอบลวดลายใบงานในรูปถ่าย ลองถ่ายให้เห็นครบทั้งกรอบนะ';
@@ -738,7 +748,7 @@ export function mountArView(container, initialCharId) {
     const sourceMedia = mode === 'photo' ? photoImageEl : videoEl;
     const res = extractColorsFromBoard({
       sourceMedia,
-      boardMatrix: boardGroup.matrix,
+      boardMatrix: hasRawBoardMatrix ? latestRawBoardMatrix : boardGroup.matrix,
       camera,
       character: currentCharacter,
     });

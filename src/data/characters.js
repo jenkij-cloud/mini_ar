@@ -529,7 +529,7 @@ export const CHARACTERS = [
         labelTh: 'กรอบหน้าจอ',
         defaultHex: '#BDE0FE',
         matchMaterials: ['visor'],
-        samples: [{ u: 0.467, v: 0.261, r: 0.007 }],
+        samples: [{ u: 0.395, v: 0.344, r: 0.011 }],
       },
       {
         part: 'eyes',

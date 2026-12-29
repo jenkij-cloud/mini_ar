@@ -119,14 +119,14 @@ export function mountModelTesterView(container) {
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.02;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.85;
+  if ('environmentIntensity' in scene) scene.environmentIntensity = 0.68;
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(45, 4 / 3, 1, 3000);
@@ -137,11 +137,11 @@ export function mountModelTesterView(container) {
   controls.target.set(0, 52, 0);
   controls.update();
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.92));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
   keyLight.position.set(140, 260, 200);
   scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(0xdbeafe, 0.85);
+  const rimLight = new THREE.DirectionalLight(0xf1f5f9, 0.6);
   rimLight.position.set(-120, 180, -220);
   scene.add(rimLight);
 

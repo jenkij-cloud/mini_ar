@@ -96,7 +96,7 @@ export class MindArTracker {
               if (this.activeTargetIndex === targetIndex) {
                 this.activeTargetIndex = -1;
                 this.hasPose = false;
-                onUpdate?.({ found: false, targetIndex, character, boardMatrix: null });
+                onUpdate?.({ found: false, targetIndex, character, boardMatrix: null, rawBoardMatrix: null });
               }
             }, this.graceMs);
           }
@@ -104,8 +104,8 @@ export class MindArTracker {
         }
 
         this._clearGraceTimer();
-        const boardMatrix = this._toCenteredBoardMatrix(worldMatrix, targetIndex);
-        onUpdate?.({ found: true, targetIndex, character, boardMatrix });
+        const { boardMatrix, rawBoardMatrix } = this._toCenteredBoardMatrix(worldMatrix, targetIndex);
+        onUpdate?.({ found: true, targetIndex, character, boardMatrix, rawBoardMatrix });
       },
     });
 
@@ -152,7 +152,11 @@ export class MindArTracker {
       this.smoothedScale.lerp(scl, alpha);
     }
 
-    return new THREE.Matrix4().compose(this.smoothedPos, this.smoothedQuat, this.smoothedScale);
+    const rawBoardMatrix = raw.clone();
+    return {
+      boardMatrix: new THREE.Matrix4().compose(this.smoothedPos, this.smoothedQuat, this.smoothedScale),
+      rawBoardMatrix,
+    };
   }
 
   getProjectionMatrix() {
@@ -210,12 +214,13 @@ export class MindArTracker {
           if (updated) refined = updated;
         }
         const worldMatrix = this.controller.getWorldMatrix(refined, i);
-        const boardMatrix = this._toCenteredBoardMatrix(worldMatrix, i);
+        const { boardMatrix, rawBoardMatrix } = this._toCenteredBoardMatrix(worldMatrix, i);
         return {
           found: true,
           targetIndex: i,
           character: getCharacterByTargetIndex(i),
           boardMatrix,
+          rawBoardMatrix,
         };
       }
     }
